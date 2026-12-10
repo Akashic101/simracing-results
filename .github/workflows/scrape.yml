@@ -1,0 +1,32 @@
+name: Scrape results
+
+on:
+  schedule:
+    - cron: '17 * * * *' # every hour
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Walk every results page (slower, catches sessions added out of order)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Scrape all enabled servers
+        run: npm run scrape -- ${{ inputs.full && '--full' || '' }}
+        env:
+          # Supabase "Session pooler" connection string (GitHub runners have no IPv6).
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

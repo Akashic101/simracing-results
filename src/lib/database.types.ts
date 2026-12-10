@@ -1,0 +1,1161 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+	public: {
+		Tables: {
+			content_cars: {
+				Row: {
+					acceleration_s: number | null;
+					author: string | null;
+					bhp: number | null;
+					brand: string | null;
+					class: string | null;
+					country: string | null;
+					description: string | null;
+					download_url: string | null;
+					drivetrain: string | null;
+					image_url: string | null;
+					is_mod: boolean;
+					model: string;
+					name: string;
+					pw_ratio: number | null;
+					series: string[];
+					server_ids: number[];
+					skin_images: NonNullable<Json>;
+					skins: string[];
+					specs: Json | null;
+					tags: string[];
+					top_speed_kmh: number | null;
+					torque_nm: number | null;
+					transmission: string | null;
+					updated_at: string;
+					weight_kg: number | null;
+					year: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					acceleration_s?: number | null;
+					author?: string | null;
+					bhp?: number | null;
+					brand?: string | null;
+					class?: string | null;
+					country?: string | null;
+					description?: string | null;
+					download_url?: string | null;
+					drivetrain?: string | null;
+					image_url?: string | null;
+					is_mod?: boolean;
+					model: string;
+					name: string;
+					pw_ratio?: number | null;
+					series?: string[];
+					server_ids?: number[];
+					skin_images?: NonNullable<Json>;
+					skins?: string[];
+					specs?: Json | null;
+					tags?: string[];
+					top_speed_kmh?: number | null;
+					torque_nm?: number | null;
+					transmission?: string | null;
+					updated_at?: string;
+					weight_kg?: number | null;
+					year?: number | null;
+				};
+				Update: {
+					acceleration_s?: number | null;
+					author?: string | null;
+					bhp?: number | null;
+					brand?: string | null;
+					class?: string | null;
+					country?: string | null;
+					description?: string | null;
+					download_url?: string | null;
+					drivetrain?: string | null;
+					image_url?: string | null;
+					is_mod?: boolean;
+					model?: string;
+					name?: string;
+					pw_ratio?: number | null;
+					series?: string[];
+					server_ids?: number[];
+					skin_images?: NonNullable<Json>;
+					skins?: string[];
+					specs?: Json | null;
+					tags?: string[];
+					top_speed_kmh?: number | null;
+					torque_nm?: number | null;
+					transmission?: string | null;
+					updated_at?: string;
+					weight_kg?: number | null;
+					year?: number | null;
+				};
+				Relationships: [];
+			};
+			content_images: {
+				Row: {
+					path: string;
+					source_etag: string | null;
+					source_url: string;
+					updated_at: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					path: string;
+					source_etag?: string | null;
+					source_url: string;
+					updated_at?: string;
+				};
+				Update: {
+					path?: string;
+					source_etag?: string | null;
+					source_url?: string;
+					updated_at?: string;
+				};
+				Relationships: [];
+			};
+			content_tracks: {
+				Row: {
+					author: string | null;
+					city: string | null;
+					country: string | null;
+					description: string | null;
+					download_url: string | null;
+					is_mod: boolean;
+					length_m: number | null;
+					map_url: string | null;
+					name: string;
+					pitboxes: number | null;
+					preview_url: string | null;
+					run: string | null;
+					server_ids: number[];
+					tags: string[];
+					track_config: string;
+					track_name: string;
+					track_title: string;
+					updated_at: string;
+					width: string | null;
+					year: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					author?: string | null;
+					city?: string | null;
+					country?: string | null;
+					description?: string | null;
+					download_url?: string | null;
+					is_mod?: boolean;
+					length_m?: number | null;
+					map_url?: string | null;
+					name: string;
+					pitboxes?: number | null;
+					preview_url?: string | null;
+					run?: string | null;
+					server_ids?: number[];
+					tags?: string[];
+					track_config?: string;
+					track_name: string;
+					track_title: string;
+					updated_at?: string;
+					width?: string | null;
+					year?: number | null;
+				};
+				Update: {
+					author?: string | null;
+					city?: string | null;
+					country?: string | null;
+					description?: string | null;
+					download_url?: string | null;
+					is_mod?: boolean;
+					length_m?: number | null;
+					map_url?: string | null;
+					name?: string;
+					pitboxes?: number | null;
+					preview_url?: string | null;
+					run?: string | null;
+					server_ids?: number[];
+					tags?: string[];
+					track_config?: string;
+					track_name?: string;
+					track_title?: string;
+					updated_at?: string;
+					width?: string | null;
+					year?: number | null;
+				};
+				Relationships: [];
+			};
+			drivers: {
+				Row: {
+					first_seen: string;
+					guid: string;
+					last_seen: string;
+					name: string;
+					nation: string | null;
+					team: string | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					first_seen: string;
+					guid: string;
+					last_seen: string;
+					name: string;
+					nation?: string | null;
+					team?: string | null;
+				};
+				Update: {
+					first_seen?: string;
+					guid?: string;
+					last_seen?: string;
+					name?: string;
+					nation?: string | null;
+					team?: string | null;
+				};
+				Relationships: [];
+			};
+			events: {
+				Row: {
+					after_session_end: boolean | null;
+					car_id: number | null;
+					driver_guid: string | null;
+					driver_name: string | null;
+					id: number;
+					idx: number;
+					impact_speed: number | null;
+					occurred_at: string | null;
+					other_car_id: number | null;
+					other_driver_guid: string | null;
+					other_driver_name: string | null;
+					rel_x: number | null;
+					rel_y: number | null;
+					rel_z: number | null;
+					replay_url: string | null;
+					session_id: number;
+					timestamp_raw: number | null;
+					type: string;
+					world_x: number | null;
+					world_y: number | null;
+					world_z: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					after_session_end?: boolean | null;
+					car_id?: number | null;
+					driver_guid?: string | null;
+					driver_name?: string | null;
+					id?: never;
+					idx: number;
+					impact_speed?: number | null;
+					occurred_at?: string | null;
+					other_car_id?: number | null;
+					other_driver_guid?: string | null;
+					other_driver_name?: string | null;
+					rel_x?: number | null;
+					rel_y?: number | null;
+					rel_z?: number | null;
+					replay_url?: string | null;
+					session_id: number;
+					timestamp_raw?: number | null;
+					type: string;
+					world_x?: number | null;
+					world_y?: number | null;
+					world_z?: number | null;
+				};
+				Update: {
+					after_session_end?: boolean | null;
+					car_id?: number | null;
+					driver_guid?: string | null;
+					driver_name?: string | null;
+					id?: never;
+					idx?: number;
+					impact_speed?: number | null;
+					occurred_at?: string | null;
+					other_car_id?: number | null;
+					other_driver_guid?: string | null;
+					other_driver_name?: string | null;
+					rel_x?: number | null;
+					rel_y?: number | null;
+					rel_z?: number | null;
+					replay_url?: string | null;
+					session_id?: number;
+					timestamp_raw?: number | null;
+					type?: string;
+					world_x?: number | null;
+					world_y?: number | null;
+					world_z?: number | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'events_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			laps: {
+				Row: {
+					ambient_temp: number | null;
+					ballast_kg: number | null;
+					car_id: number | null;
+					car_model: string | null;
+					class_id: string | null;
+					completed_at: string | null;
+					contributed_to_fastest_lap: boolean | null;
+					cuts: number;
+					driver_guid: string | null;
+					driver_name: string | null;
+					grip: number | null;
+					id: number;
+					idx: number;
+					lap_number: number;
+					lap_time_ms: number;
+					rain_intensity: number | null;
+					rain_water: number | null;
+					rain_wetness: number | null;
+					restrictor: number | null;
+					road_temp: number | null;
+					sectors_ms: number[] | null;
+					session_id: number;
+					speed_trap_hits: Json | null;
+					timestamp_raw: number | null;
+					tyre: string | null;
+					wind_direction: number | null;
+					wind_speed: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					ambient_temp?: number | null;
+					ballast_kg?: number | null;
+					car_id?: number | null;
+					car_model?: string | null;
+					class_id?: string | null;
+					completed_at?: string | null;
+					contributed_to_fastest_lap?: boolean | null;
+					cuts?: number;
+					driver_guid?: string | null;
+					driver_name?: string | null;
+					grip?: number | null;
+					id?: never;
+					idx: number;
+					lap_number: number;
+					lap_time_ms: number;
+					rain_intensity?: number | null;
+					rain_water?: number | null;
+					rain_wetness?: number | null;
+					restrictor?: number | null;
+					road_temp?: number | null;
+					sectors_ms?: number[] | null;
+					session_id: number;
+					speed_trap_hits?: Json | null;
+					timestamp_raw?: number | null;
+					tyre?: string | null;
+					wind_direction?: number | null;
+					wind_speed?: number | null;
+				};
+				Update: {
+					ambient_temp?: number | null;
+					ballast_kg?: number | null;
+					car_id?: number | null;
+					car_model?: string | null;
+					class_id?: string | null;
+					completed_at?: string | null;
+					contributed_to_fastest_lap?: boolean | null;
+					cuts?: number;
+					driver_guid?: string | null;
+					driver_name?: string | null;
+					grip?: number | null;
+					id?: never;
+					idx?: number;
+					lap_number?: number;
+					lap_time_ms?: number;
+					rain_intensity?: number | null;
+					rain_water?: number | null;
+					rain_wetness?: number | null;
+					restrictor?: number | null;
+					road_temp?: number | null;
+					sectors_ms?: number[] | null;
+					session_id?: number;
+					speed_trap_hits?: Json | null;
+					timestamp_raw?: number | null;
+					tyre?: string | null;
+					wind_direction?: number | null;
+					wind_speed?: number | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'laps_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			penalties: {
+				Row: {
+					bop_amount: number | null;
+					bop_cleared_in_num_laps: number | null;
+					car_id: number | null;
+					drive_through_num_laps: number | null;
+					driver_guid: string | null;
+					driver_name: string | null;
+					given_at: string | null;
+					given_on_lap: number | null;
+					id: number;
+					idx: number;
+					infraction_type: number | null;
+					penalty_type: number | null;
+					raw: NonNullable<Json>;
+					session_id: number;
+					time_penalty_ms: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					bop_amount?: number | null;
+					bop_cleared_in_num_laps?: number | null;
+					car_id?: number | null;
+					drive_through_num_laps?: number | null;
+					driver_guid?: string | null;
+					driver_name?: string | null;
+					given_at?: string | null;
+					given_on_lap?: number | null;
+					id?: never;
+					idx: number;
+					infraction_type?: number | null;
+					penalty_type?: number | null;
+					raw: NonNullable<Json>;
+					session_id: number;
+					time_penalty_ms?: number | null;
+				};
+				Update: {
+					bop_amount?: number | null;
+					bop_cleared_in_num_laps?: number | null;
+					car_id?: number | null;
+					drive_through_num_laps?: number | null;
+					driver_guid?: string | null;
+					driver_name?: string | null;
+					given_at?: string | null;
+					given_on_lap?: number | null;
+					id?: never;
+					idx?: number;
+					infraction_type?: number | null;
+					penalty_type?: number | null;
+					raw?: NonNullable<Json>;
+					session_id?: number;
+					time_penalty_ms?: number | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'penalties_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			results: {
+				Row: {
+					ballast_kg: number | null;
+					best_lap_ms: number | null;
+					car_id: number | null;
+					car_model: string | null;
+					class_id: string | null;
+					disqualified: boolean;
+					driver_guid: string | null;
+					driver_name: string | null;
+					grid_position: number | null;
+					has_penalty: boolean;
+					lap_penalty: number;
+					num_laps: number;
+					penalty_time_ms: number;
+					position: number;
+					restrictor: number | null;
+					session_id: number;
+					total_time_ms: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					ballast_kg?: number | null;
+					best_lap_ms?: number | null;
+					car_id?: number | null;
+					car_model?: string | null;
+					class_id?: string | null;
+					disqualified?: boolean;
+					driver_guid?: string | null;
+					driver_name?: string | null;
+					grid_position?: number | null;
+					has_penalty?: boolean;
+					lap_penalty?: number;
+					num_laps?: number;
+					penalty_time_ms?: number;
+					position: number;
+					restrictor?: number | null;
+					session_id: number;
+					total_time_ms?: number | null;
+				};
+				Update: {
+					ballast_kg?: number | null;
+					best_lap_ms?: number | null;
+					car_id?: number | null;
+					car_model?: string | null;
+					class_id?: string | null;
+					disqualified?: boolean;
+					driver_guid?: string | null;
+					driver_name?: string | null;
+					grid_position?: number | null;
+					has_penalty?: boolean;
+					lap_penalty?: number;
+					num_laps?: number;
+					penalty_time_ms?: number;
+					position?: number;
+					restrictor?: number | null;
+					session_id?: number;
+					total_time_ms?: number | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'results_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			servers: {
+				Row: {
+					base_url: string;
+					created_at: string;
+					enabled: boolean;
+					id: number;
+					last_scrape_error: string | null;
+					last_scraped_at: string | null;
+					name: string;
+					remote_title: string | null;
+					slug: string;
+					sort_order: number;
+				};
+				ComputedFields: never;
+				Insert: {
+					base_url: string;
+					created_at?: string;
+					enabled?: boolean;
+					id?: number;
+					last_scrape_error?: string | null;
+					last_scraped_at?: string | null;
+					name: string;
+					remote_title?: string | null;
+					slug: string;
+					sort_order?: number;
+				};
+				Update: {
+					base_url?: string;
+					created_at?: string;
+					enabled?: boolean;
+					id?: number;
+					last_scrape_error?: string | null;
+					last_scraped_at?: string | null;
+					name?: string;
+					remote_title?: string | null;
+					slug?: string;
+					sort_order?: number;
+				};
+				Relationships: [];
+			};
+			session_cars: {
+				Row: {
+					ballast_kg: number | null;
+					car_id: number;
+					class_id: string | null;
+					driver_guid: string | null;
+					driver_guids: string[] | null;
+					driver_name: string | null;
+					driver_nation: string | null;
+					driver_team: string | null;
+					idx: number;
+					max_ping: number | null;
+					min_ping: number | null;
+					model: string;
+					restrictor: number | null;
+					session_id: number;
+					skin: string | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					ballast_kg?: number | null;
+					car_id: number;
+					class_id?: string | null;
+					driver_guid?: string | null;
+					driver_guids?: string[] | null;
+					driver_name?: string | null;
+					driver_nation?: string | null;
+					driver_team?: string | null;
+					idx: number;
+					max_ping?: number | null;
+					min_ping?: number | null;
+					model: string;
+					restrictor?: number | null;
+					session_id: number;
+					skin?: string | null;
+				};
+				Update: {
+					ballast_kg?: number | null;
+					car_id?: number;
+					class_id?: string | null;
+					driver_guid?: string | null;
+					driver_guids?: string[] | null;
+					driver_name?: string | null;
+					driver_nation?: string | null;
+					driver_team?: string | null;
+					idx?: number;
+					max_ping?: number | null;
+					min_ping?: number | null;
+					model?: string;
+					restrictor?: number | null;
+					session_id?: number;
+					skin?: string | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'session_cars_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			sessions: {
+				Row: {
+					car_count: number;
+					championship_id: string | null;
+					content_hash: string;
+					date: string;
+					driver_count: number;
+					duplicate_of: number | null;
+					event_count: number;
+					event_name: string;
+					file_name: string;
+					format_version: number;
+					id: number;
+					imported_at: string;
+					lap_count: number;
+					leader_guid: string | null;
+					leader_name: string | null;
+					race_weekend_id: string | null;
+					server_id: number;
+					session_config: Json | null;
+					track_config: string;
+					track_name: string;
+					type: string;
+					variant: string | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					car_count?: number;
+					championship_id?: string | null;
+					content_hash: string;
+					date: string;
+					driver_count?: number;
+					duplicate_of?: number | null;
+					event_count?: number;
+					event_name?: string;
+					file_name: string;
+					format_version: number;
+					id?: never;
+					imported_at?: string;
+					lap_count?: number;
+					leader_guid?: string | null;
+					leader_name?: string | null;
+					race_weekend_id?: string | null;
+					server_id: number;
+					session_config?: Json | null;
+					track_config?: string;
+					track_name: string;
+					type: string;
+					variant?: string | null;
+				};
+				Update: {
+					car_count?: number;
+					championship_id?: string | null;
+					content_hash?: string;
+					date?: string;
+					driver_count?: number;
+					duplicate_of?: number | null;
+					event_count?: number;
+					event_name?: string;
+					file_name?: string;
+					format_version?: number;
+					id?: never;
+					imported_at?: string;
+					lap_count?: number;
+					leader_guid?: string | null;
+					leader_name?: string | null;
+					race_weekend_id?: string | null;
+					server_id?: number;
+					session_config?: Json | null;
+					track_config?: string;
+					track_name?: string;
+					type?: string;
+					variant?: string | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'sessions_duplicate_of_fkey';
+						columns: ['duplicate_of'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					},
+					{
+						foreignKeyName: 'sessions_server_id_fkey';
+						columns: ['server_id'];
+						isOneToOne: false;
+						referencedRelation: 'servers';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			track_info: {
+				Row: {
+					decade: boolean;
+					layout: string | null;
+					name: string;
+					source: string;
+					track_config: string;
+					track_name: string;
+					updated_at: string;
+					year: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					decade?: boolean;
+					layout?: string | null;
+					name: string;
+					source?: string;
+					track_config?: string;
+					track_name: string;
+					updated_at?: string;
+					year?: number | null;
+				};
+				Update: {
+					decade?: boolean;
+					layout?: string | null;
+					name?: string;
+					source?: string;
+					track_config?: string;
+					track_name?: string;
+					updated_at?: string;
+					year?: number | null;
+				};
+				Relationships: [];
+			};
+		};
+		Views: {
+			car_catalog: {
+				Row: {
+					acceleration_s: number | null;
+					author: string | null;
+					bhp: number | null;
+					brand: string | null;
+					class: string | null;
+					country: string | null;
+					description: string | null;
+					download_url: string | null;
+					drivers: number | null;
+					drivetrain: string | null;
+					image_url: string | null;
+					is_mod: boolean;
+					laps: number | null;
+					last_date: string | null;
+					model: string;
+					name: string;
+					pw_ratio: number | null;
+					series: string[];
+					server_ids: number[];
+					sessions: number | null;
+					skin_images: NonNullable<Json>;
+					skins: string[];
+					specs: Json | null;
+					tags: string[];
+					top_speed_kmh: number | null;
+					torque_nm: number | null;
+					transmission: string | null;
+					updated_at: string;
+					weight_kg: number | null;
+					year: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			car_stats: {
+				Row: {
+					car_model: string | null;
+					drivers: number | null;
+					first_date: string | null;
+					laps: number | null;
+					last_date: string | null;
+					sessions: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			driver_stats: {
+				Row: {
+					car_collisions: number | null;
+					clean_laps: number | null;
+					env_collisions: number | null;
+					first_seen: string | null;
+					guid: string;
+					laps: number | null;
+					last_seen: string | null;
+					name: string;
+					nation: string | null;
+					podiums: number | null;
+					poles: number | null;
+					races: number | null;
+					server_ids: number[] | null;
+					sessions: number | null;
+					team: string | null;
+					wins: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			driver_team_history: {
+				Row: {
+					driver_guid: string | null;
+					first_date: string | null;
+					last_date: string | null;
+					races: number | null;
+					server_ids: number[] | null;
+					sessions: number | null;
+					team: string | null;
+					team_key: string | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			lap_records: {
+				Row: {
+					car_model: string | null;
+					date: string;
+					driver_guid: string | null;
+					driver_name: string | null;
+					lap_time_ms: number;
+					sectors_ms: number[] | null;
+					server_id: number;
+					session_id: number;
+					track_config: string;
+					track_name: string;
+					tyre: string | null;
+				};
+				ComputedFields: never;
+				Relationships: [
+					{
+						foreignKeyName: 'laps_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					},
+					{
+						foreignKeyName: 'sessions_server_id_fkey';
+						columns: ['server_id'];
+						isOneToOne: false;
+						referencedRelation: 'servers';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			team_entries: {
+				Row: {
+					best_lap_ms: number | null;
+					car_model: string;
+					date: string;
+					disqualified: boolean | null;
+					driver_count: number;
+					driver_guid: string | null;
+					driver_name: string | null;
+					event_name: string;
+					file_name: string;
+					num_laps: number | null;
+					position: number | null;
+					server_id: number;
+					session_id: number;
+					team: string | null;
+					team_key: string | null;
+					track_config: string;
+					track_name: string;
+					type: string;
+					variant: string | null;
+				};
+				ComputedFields: never;
+				Relationships: [
+					{
+						foreignKeyName: 'session_cars_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					},
+					{
+						foreignKeyName: 'sessions_server_id_fkey';
+						columns: ['server_id'];
+						isOneToOne: false;
+						referencedRelation: 'servers';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			team_stats: {
+				Row: {
+					drivers: number | null;
+					first_date: string | null;
+					last_date: string | null;
+					name: string | null;
+					podiums: number | null;
+					races: number | null;
+					server_ids: number[] | null;
+					sessions: number | null;
+					team_key: string | null;
+					wins: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			track_catalog: {
+				Row: {
+					author: string | null;
+					circuit: string | null;
+					circuit_year: number | null;
+					city: string | null;
+					country: string | null;
+					decade: boolean | null;
+					description: string | null;
+					download_url: string | null;
+					is_mod: boolean;
+					laps: number | null;
+					last_date: string | null;
+					layout: string | null;
+					length_m: number | null;
+					map_url: string | null;
+					name: string;
+					pitboxes: number | null;
+					preview_url: string | null;
+					races: number | null;
+					run: string | null;
+					server_ids: number[];
+					sessions: number | null;
+					tags: string[];
+					track_config: string;
+					track_name: string;
+					track_title: string;
+					updated_at: string;
+					width: string | null;
+					year: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			track_lengths: {
+				Row: {
+					length_m: number | null;
+					median_kmh: number | null;
+					median_lap_ms: number | null;
+					plausible: boolean | null;
+					track_config: string;
+					track_name: string;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			track_stats: {
+				Row: {
+					first_date: string | null;
+					laps: number | null;
+					last_date: string | null;
+					races: number | null;
+					server_ids: number[] | null;
+					sessions: number | null;
+					track_config: string;
+					track_name: string;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			tracks: {
+				Row: {
+					decade: boolean | null;
+					first_date: string | null;
+					laps: number | null;
+					last_date: string | null;
+					layout: string | null;
+					name: string | null;
+					races: number | null;
+					server_ids: number[] | null;
+					sessions: number | null;
+					track_config: string;
+					track_name: string;
+					year: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+		};
+		Functions: {
+			refresh_stats: { Args: Record<PropertyKey, never>; Returns: undefined };
+			session_filter_options: {
+				Args: Record<PropertyKey, never>;
+				Returns: {
+					kind: string;
+					sessions: number;
+					value: string;
+				}[];
+			};
+			team_key: { Args: { team: string }; Returns: string };
+			track_cars: {
+				Args: { p_config?: string; p_server?: number; p_track: string };
+				Returns: {
+					best_lap_ms: number;
+					car_model: string;
+					drivers: number;
+				}[];
+			};
+			track_leaderboard: {
+				Args: {
+					p_car?: string;
+					p_config?: string;
+					p_limit?: number;
+					p_server?: number;
+					p_track: string;
+				};
+				Returns: {
+					car_model: string;
+					date: string;
+					driver_guid: string;
+					driver_name: string;
+					lap_time_ms: number;
+					sectors_ms: number[];
+					server_id: number;
+					session_id: number;
+					tyre: string;
+				}[];
+			};
+		};
+		Enums: {
+			[_ in never]: never;
+		};
+		CompositeTypes: {
+			[_ in never]: never;
+		};
+	};
+};
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+
+export type Tables<
+	DefaultSchemaTableNameOrOptions extends
+		| keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+		| { schema: keyof DatabaseWithoutInternals },
+	TableName extends (DefaultSchemaTableNameOrOptions extends {
+		schema: keyof DatabaseWithoutInternals;
+	}
+		? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+				DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+		: never) = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+	? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+			DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+			Row: infer R;
+		}
+		? R
+		: never
+	: DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+		? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+				Row: infer R;
+			}
+			? R
+			: never
+		: never;
+
+export type TablesInsert<
+	DefaultSchemaTableNameOrOptions extends
+		keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+	TableName extends (DefaultSchemaTableNameOrOptions extends {
+		schema: keyof DatabaseWithoutInternals;
+	}
+		? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+		: never) = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+	? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+			Insert: infer I;
+		}
+		? I
+		: never
+	: DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+		? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+				Insert: infer I;
+			}
+			? I
+			: never
+		: never;
+
+export type TablesUpdate<
+	DefaultSchemaTableNameOrOptions extends
+		keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+	TableName extends (DefaultSchemaTableNameOrOptions extends {
+		schema: keyof DatabaseWithoutInternals;
+	}
+		? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+		: never) = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+	? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+			Update: infer U;
+		}
+		? U
+		: never
+	: DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+		? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+				Update: infer U;
+			}
+			? U
+			: never
+		: never;
+
+export type Enums<
+	DefaultSchemaEnumNameOrOptions extends
+		keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+	EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+		schema: keyof DatabaseWithoutInternals;
+	}
+		? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+		: never) = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+	? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+	: DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+		? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+		: never;
+
+export type CompositeTypes<
+	PublicCompositeTypeNameOrOptions extends
+		keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+	CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+		schema: keyof DatabaseWithoutInternals;
+	}
+		? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+		: never) = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+	? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+	: PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+		? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+		: never;
+
+export const Constants = {
+	public: {
+		Enums: {}
+	}
+} as const;
