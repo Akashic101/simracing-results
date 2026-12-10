@@ -34,7 +34,7 @@
 			{#if eyebrow}<div class="mb-2 flex flex-wrap items-center gap-2">
 					{@render eyebrow()}
 				</div>{/if}
-			<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">
+			<h1 class="display text-3xl sm:text-4xl">
 				{#if typeof title === 'string'}{title}{:else}{@render title()}{/if}
 			</h1>
 			{#if description}

@@ -12,6 +12,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
+	awardAchievements,
 	connect,
 	deleteAllSessions,
 	enabledServers,
@@ -223,6 +224,9 @@ async function main() {
 	await updateTracks();
 	console.log('Refreshing statistics ...');
 	await refreshStats(sql);
+	const unlocks = await awardAchievements(sql);
+	console.log(`Achievements: ${unlocks.length} new unlocks`);
+	for (const u of unlocks) console.log(`  + ${u.achievement_key} for ${u.driver_guid}`);
 	console.table(summaries);
 
 	const failed = summaries.some((s) => s.error);

@@ -11,8 +11,9 @@ export function query(params: Params): string {
 	return entries.length ? `?${new URLSearchParams(entries).toString()}` : '';
 }
 
-export function sessionsHref(params: Params = {}): ResolvedPathname {
-	return resolve(`/${query(params)}` as `/?${string}`);
+/** The results (sessions) list. */
+export function resultsHref(params: Params = {}): ResolvedPathname {
+	return resolve(`/results${query(params)}` as `/results?${string}`);
 }
 
 export function sessionHref(server: string, file: string): ResolvedPathname {
@@ -39,15 +40,6 @@ export function serversHref(): ResolvedPathname {
 	return resolve('/servers');
 }
 
-export function teamsHref(params: Params = {}): ResolvedPathname {
-	return resolve(`/teams${query(params)}` as `/teams?${string}`);
-}
-
-/** `key` is the normalised team name (public.team_key). */
-export function teamHref(key: string): ResolvedPathname {
-	return resolve('/teams/[team]', { team: key });
-}
-
 export function carsHref(params: Params = {}): ResolvedPathname {
 	return resolve(`/cars${query(params)}` as `/cars?${string}`);
 }
@@ -55,4 +47,26 @@ export function carsHref(params: Params = {}): ResolvedPathname {
 /** `model` is the car's folder name, e.g. ks_porsche_911_gt3_r_2016. */
 export function carHref(model: string): ResolvedPathname {
 	return resolve('/cars/[model]', { model });
+}
+
+export function eventsHref(): ResolvedPathname {
+	return resolve('/events');
+}
+
+export function championshipHref(slug: string): ResolvedPathname {
+	return resolve('/events/[slug]', { slug });
+}
+
+export function supportHref(): ResolvedPathname {
+	return resolve('/support');
+}
+
+/** Head-to-head page; `a` and `b` are Steam GUIDs. */
+export function compareHref(a?: string | null, b?: string | null): ResolvedPathname {
+	return resolve(`/compare${query({ a, b })}` as `/compare?${string}`);
+}
+
+/** Sign-in state, Discord and the Steam link. */
+export function accountHref(params: Params = {}): ResolvedPathname {
+	return resolve(`/account${query(params)}` as `/account?${string}`);
 }

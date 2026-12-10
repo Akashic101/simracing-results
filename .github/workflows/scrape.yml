@@ -30,3 +30,25 @@ jobs:
         env:
           # Supabase "Session pooler" connection string (GitHub runners have no IPv6).
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Mirror ratings and achievements from the old project (read only)
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -z "$DISCORD_DATABASE_URL" ]; then echo "DISCORD_DATABASE_URL not set, skipped"; exit 0; fi
+          npm run sync:legacy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Old project; the sync only reads from it, inside read-only transactions.
+          DISCORD_DATABASE_URL: ${{ secrets.DISCORD_DATABASE_URL }}
+          # For copying achievement icons into this project's storage.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SCRAPER_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SCRAPER_SUPABASE_SERVICE_ROLE_KEY }}
+      - name: Sync the race calendar from Discord
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -z "$DISCORD_BOT_TOKEN" ]; then echo "DISCORD_BOT_TOKEN not set, skipped"; exit 0; fi
+          npm run sync:calendar
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # A bot that is a member of the server; it only reads the scheduled events.
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_GUILD_ID: '766219928109580318'

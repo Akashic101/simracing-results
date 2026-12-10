@@ -61,10 +61,10 @@ type Manifest = {
 async function ensureBucket() {
 	const { data } = await supabase.storage.getBucket(values.bucket);
 	if (data) return;
-	console.log(`Creating public bucket "${values.bucket}"`);
+	console.log(`Creating private bucket "${values.bucket}"`);
 	if (dry) return;
 	const { error } = await supabase.storage.createBucket(values.bucket, {
-		public: true,
+		public: false, // cards are served by the website with signed URLs (see supabase/migrations/20261210190000_wrapped_private.sql)
 		allowedMimeTypes: ['image/webp', 'application/json'],
 		fileSizeLimit: '5MB'
 	});
@@ -245,8 +245,7 @@ async function main() {
 	console.log(
 		`${dry ? '[dry run] would upload' : 'Uploaded'} ${changed} changed driver(s), ${(bytes / 1e6).toFixed(0)} MB; ${manifests.length - changed} unchanged`
 	);
-	if (!dry)
-		console.log(`Public URL: ${url}/storage/v1/object/public/${values.bucket}/${year}/index.json`);
+	if (!dry) console.log(`Index: ${values.bucket}/${year}/index.json (private: service role only)`);
 }
 
 await main();

@@ -1,4 +1,5 @@
-/** Placeholder team names that mean "no team". Keep in sync with public.team_key(). */
+/** Placeholder team names that mean "no team" (same list as public.team_key()).
+ * Teams are only shown as part of an entry: a driver picks a team per championship. */
 const NO_TEAM = new Set([
 	'privateer',
 	'private',

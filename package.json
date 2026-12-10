@@ -26,7 +26,9 @@
 		"wrapped": "tsx wrapped/index.ts",
 		"wrapped:links": "tsx wrapped/links-sheet.ts",
 		"wrapped:upload": "tsx wrapped/upload.ts",
-		"scrape:content": "tsx scraper/content.ts"
+		"scrape:content": "tsx scraper/content.ts",
+		"sync:legacy": "tsx scraper/legacy-sync.ts",
+		"sync:calendar": "tsx scraper/calendar.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -64,7 +66,10 @@
 		"vitest": "^5.1.0"
 	},
 	"dependencies": {
+		"@supabase/ssr": "^0.12.7",
 		"@supabase/supabase-js": "^2.120.0",
+		"flag-icons": "^7.8.0",
+		"i18n-iso-countries": "^7.14.0",
 		"postgres": "^4.3.0"
 	}
 }

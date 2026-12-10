@@ -3,6 +3,306 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
 	public: {
 		Tables: {
+			accounts: {
+				Row: {
+					created_at: string;
+					discord_avatar_url: string | null;
+					discord_id: string;
+					discord_name: string | null;
+					steam_guid: string | null;
+					steam_link_source: string | null;
+					steam_linked_at: string | null;
+					updated_at: string;
+					user_id: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					created_at?: string;
+					discord_avatar_url?: string | null;
+					discord_id: string;
+					discord_name?: string | null;
+					steam_guid?: string | null;
+					steam_link_source?: string | null;
+					steam_linked_at?: string | null;
+					updated_at?: string;
+					user_id: string;
+				};
+				Update: {
+					created_at?: string;
+					discord_avatar_url?: string | null;
+					discord_id?: string;
+					discord_name?: string | null;
+					steam_guid?: string | null;
+					steam_link_source?: string | null;
+					steam_linked_at?: string | null;
+					updated_at?: string;
+					user_id?: string;
+				};
+				Relationships: [];
+			};
+			achievements: {
+				Row: {
+					category: string;
+					created_at: string;
+					description: string;
+					hidden: boolean;
+					icon_url: string | null;
+					key: string;
+					legacy_id: number | null;
+					level: number;
+					name: string;
+					rule: string | null;
+					sort_order: number;
+					threshold: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					category: string;
+					created_at?: string;
+					description: string;
+					hidden?: boolean;
+					icon_url?: string | null;
+					key: string;
+					legacy_id?: number | null;
+					level?: number;
+					name: string;
+					rule?: string | null;
+					sort_order?: number;
+					threshold?: number | null;
+				};
+				Update: {
+					category?: string;
+					created_at?: string;
+					description?: string;
+					hidden?: boolean;
+					icon_url?: string | null;
+					key?: string;
+					legacy_id?: number | null;
+					level?: number;
+					name?: string;
+					rule?: string | null;
+					sort_order?: number;
+					threshold?: number | null;
+				};
+				Relationships: [];
+			};
+			calendar_events: {
+				Row: {
+					car_models: string[] | null;
+					championship_id: number | null;
+					description: string | null;
+					ends_at: string | null;
+					first_synced_at: string;
+					id: number;
+					image_url: string | null;
+					interested_count: number | null;
+					last_synced_at: string;
+					location: string | null;
+					name: string;
+					raw: Json | null;
+					series_id: number | null;
+					source: string;
+					source_id: string;
+					starts_at: string;
+					status: string;
+					title: string;
+					track_config: string | null;
+					track_name: string | null;
+					url: string | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					car_models?: string[] | null;
+					championship_id?: number | null;
+					description?: string | null;
+					ends_at?: string | null;
+					first_synced_at?: string;
+					id?: number;
+					image_url?: string | null;
+					interested_count?: number | null;
+					last_synced_at?: string;
+					location?: string | null;
+					name: string;
+					raw?: Json | null;
+					series_id?: number | null;
+					source?: string;
+					source_id: string;
+					starts_at: string;
+					status?: string;
+					title: string;
+					track_config?: string | null;
+					track_name?: string | null;
+					url?: string | null;
+				};
+				Update: {
+					car_models?: string[] | null;
+					championship_id?: number | null;
+					description?: string | null;
+					ends_at?: string | null;
+					first_synced_at?: string;
+					id?: number;
+					image_url?: string | null;
+					interested_count?: number | null;
+					last_synced_at?: string;
+					location?: string | null;
+					name?: string;
+					raw?: Json | null;
+					series_id?: number | null;
+					source?: string;
+					source_id?: string;
+					starts_at?: string;
+					status?: string;
+					title?: string;
+					track_config?: string | null;
+					track_name?: string | null;
+					url?: string | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'calendar_events_championship_id_fkey';
+						columns: ['championship_id'];
+						isOneToOne: false;
+						referencedRelation: 'championships';
+						referencedColumns: ['id'];
+					},
+					{
+						foreignKeyName: 'calendar_events_series_id_fkey';
+						columns: ['series_id'];
+						isOneToOne: false;
+						referencedRelation: 'race_series';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			championship_entries: {
+				Row: {
+					car_model: string | null;
+					championship_id: number;
+					created_at: string;
+					driver_guid: string;
+					driver_name: string;
+					race_number: number | null;
+					team_name: string | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					car_model?: string | null;
+					championship_id: number;
+					created_at?: string;
+					driver_guid: string;
+					driver_name: string;
+					race_number?: number | null;
+					team_name?: string | null;
+				};
+				Update: {
+					car_model?: string | null;
+					championship_id?: number;
+					created_at?: string;
+					driver_guid?: string;
+					driver_name?: string;
+					race_number?: number | null;
+					team_name?: string | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'championship_entries_championship_id_fkey';
+						columns: ['championship_id'];
+						isOneToOne: false;
+						referencedRelation: 'championships';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			championship_manager_ids: {
+				Row: {
+					championship_id: number;
+					manager_id: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					championship_id: number;
+					manager_id: string;
+				};
+				Update: {
+					championship_id?: number;
+					manager_id?: string;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'championship_manager_ids_championship_id_fkey';
+						columns: ['championship_id'];
+						isOneToOne: false;
+						referencedRelation: 'championships';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			championships: {
+				Row: {
+					created_at: string;
+					description: string | null;
+					end_date: string | null;
+					id: number;
+					image_url: string | null;
+					info_url: string | null;
+					name: string;
+					points: number[] | null;
+					round_count: number | null;
+					season: number;
+					server_id: number | null;
+					sign_up_url: string | null;
+					slug: string;
+					start_date: string | null;
+					status: string;
+					updated_at: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					created_at?: string;
+					description?: string | null;
+					end_date?: string | null;
+					id?: number;
+					image_url?: string | null;
+					info_url?: string | null;
+					name: string;
+					points?: number[] | null;
+					round_count?: number | null;
+					season?: number;
+					server_id?: number | null;
+					sign_up_url?: string | null;
+					slug: string;
+					start_date?: string | null;
+					status?: string;
+					updated_at?: string;
+				};
+				Update: {
+					created_at?: string;
+					description?: string | null;
+					end_date?: string | null;
+					id?: number;
+					image_url?: string | null;
+					info_url?: string | null;
+					name?: string;
+					points?: number[] | null;
+					round_count?: number | null;
+					season?: number;
+					server_id?: number | null;
+					sign_up_url?: string | null;
+					slug?: string;
+					start_date?: string | null;
+					status?: string;
+					updated_at?: string;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'championships_server_id_fkey';
+						columns: ['server_id'];
+						isOneToOne: false;
+						referencedRelation: 'servers';
+						referencedColumns: ['id'];
+					}
+				];
+			};
 			content_cars: {
 				Row: {
 					acceleration_s: number | null;
@@ -183,6 +483,129 @@ export type Database = {
 				};
 				Relationships: [];
 			};
+			driver_achievements: {
+				Row: {
+					achievement_key: string;
+					driver_guid: string;
+					source: string;
+					unlocked_at: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					achievement_key: string;
+					driver_guid: string;
+					source?: string;
+					unlocked_at?: string;
+				};
+				Update: {
+					achievement_key?: string;
+					driver_guid?: string;
+					source?: string;
+					unlocked_at?: string;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'driver_achievements_achievement_key_fkey';
+						columns: ['achievement_key'];
+						isOneToOne: false;
+						referencedRelation: 'achievement_stats';
+						referencedColumns: ['key'];
+					},
+					{
+						foreignKeyName: 'driver_achievements_achievement_key_fkey';
+						columns: ['achievement_key'];
+						isOneToOne: false;
+						referencedRelation: 'achievements';
+						referencedColumns: ['key'];
+					}
+				];
+			};
+			driver_ratings: {
+				Row: {
+					avg_contacts_per_minute: number | null;
+					driver_guid: string;
+					elo: number;
+					license: string;
+					next_license: string | null;
+					percentile_rank: number | null;
+					range_max: number | null;
+					range_min: number | null;
+					rank: number | null;
+					safety_rating: string | null;
+					start_elo: number | null;
+					synced_at: string;
+					total_collisions_weighted: number | null;
+					total_driving_time_minutes: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					avg_contacts_per_minute?: number | null;
+					driver_guid: string;
+					elo: number;
+					license: string;
+					next_license?: string | null;
+					percentile_rank?: number | null;
+					range_max?: number | null;
+					range_min?: number | null;
+					rank?: number | null;
+					safety_rating?: string | null;
+					start_elo?: number | null;
+					synced_at?: string;
+					total_collisions_weighted?: number | null;
+					total_driving_time_minutes?: number | null;
+				};
+				Update: {
+					avg_contacts_per_minute?: number | null;
+					driver_guid?: string;
+					elo?: number;
+					license?: string;
+					next_license?: string | null;
+					percentile_rank?: number | null;
+					range_max?: number | null;
+					range_min?: number | null;
+					rank?: number | null;
+					safety_rating?: string | null;
+					start_elo?: number | null;
+					synced_at?: string;
+					total_collisions_weighted?: number | null;
+					total_driving_time_minutes?: number | null;
+				};
+				Relationships: [];
+			};
+			driver_settings: {
+				Row: {
+					display_name: string | null;
+					list_as_supporter: boolean;
+					nation: string | null;
+					pinned_achievements: string[];
+					profile_public: boolean;
+					steam_guid: string;
+					updated_at: string;
+					wrapped_shared: boolean;
+				};
+				ComputedFields: never;
+				Insert: {
+					display_name?: string | null;
+					list_as_supporter?: boolean;
+					nation?: string | null;
+					pinned_achievements?: string[];
+					profile_public?: boolean;
+					steam_guid: string;
+					updated_at?: string;
+					wrapped_shared?: boolean;
+				};
+				Update: {
+					display_name?: string | null;
+					list_as_supporter?: boolean;
+					nation?: string | null;
+					pinned_achievements?: string[];
+					profile_public?: boolean;
+					steam_guid?: string;
+					updated_at?: string;
+					wrapped_shared?: boolean;
+				};
+				Relationships: [];
+			};
 			drivers: {
 				Row: {
 					first_seen: string;
@@ -208,6 +631,34 @@ export type Database = {
 					name?: string;
 					nation?: string | null;
 					team?: string | null;
+				};
+				Relationships: [];
+			};
+			elo_changes: {
+				Row: {
+					date: string;
+					driver_guid: string;
+					elo_change: number;
+					id: number;
+					platform: string;
+					track: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					date: string;
+					driver_guid: string;
+					elo_change: number;
+					id: number;
+					platform?: string;
+					track: string;
+				};
+				Update: {
+					date?: string;
+					driver_guid?: string;
+					elo_change?: number;
+					id?: number;
+					platform?: string;
+					track?: string;
 				};
 				Relationships: [];
 			};
@@ -283,6 +734,13 @@ export type Database = {
 					world_z?: number | null;
 				};
 				Relationships: [
+					{
+						foreignKeyName: 'events_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'championship_race_results';
+						referencedColumns: ['session_id'];
+					},
 					{
 						foreignKeyName: 'events_session_id_fkey';
 						columns: ['session_id'];
@@ -386,10 +844,36 @@ export type Database = {
 						foreignKeyName: 'laps_session_id_fkey';
 						columns: ['session_id'];
 						isOneToOne: false;
+						referencedRelation: 'championship_race_results';
+						referencedColumns: ['session_id'];
+					},
+					{
+						foreignKeyName: 'laps_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
 						referencedRelation: 'sessions';
 						referencedColumns: ['id'];
 					}
 				];
+			};
+			legacy_steam_links: {
+				Row: {
+					discord_id: string;
+					imported_at: string;
+					steam_guid: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					discord_id: string;
+					imported_at?: string;
+					steam_guid: string;
+				};
+				Update: {
+					discord_id?: string;
+					imported_at?: string;
+					steam_guid?: string;
+				};
+				Relationships: [];
 			};
 			penalties: {
 				Row: {
@@ -449,7 +933,68 @@ export type Database = {
 						foreignKeyName: 'penalties_session_id_fkey';
 						columns: ['session_id'];
 						isOneToOne: false;
+						referencedRelation: 'championship_race_results';
+						referencedColumns: ['session_id'];
+					},
+					{
+						foreignKeyName: 'penalties_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
 						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			race_series: {
+				Row: {
+					active: boolean;
+					aliases: string[];
+					created_at: string;
+					description: string | null;
+					id: number;
+					name: string;
+					server_id: number | null;
+					slug: string;
+					sort_order: number;
+					start_time: string | null;
+					time_zone: string;
+					weekday: number | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					active?: boolean;
+					aliases?: string[];
+					created_at?: string;
+					description?: string | null;
+					id?: number;
+					name: string;
+					server_id?: number | null;
+					slug: string;
+					sort_order?: number;
+					start_time?: string | null;
+					time_zone?: string;
+					weekday?: number | null;
+				};
+				Update: {
+					active?: boolean;
+					aliases?: string[];
+					created_at?: string;
+					description?: string | null;
+					id?: number;
+					name?: string;
+					server_id?: number | null;
+					slug?: string;
+					sort_order?: number;
+					start_time?: string | null;
+					time_zone?: string;
+					weekday?: number | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'race_series_server_id_fkey';
+						columns: ['server_id'];
+						isOneToOne: false;
+						referencedRelation: 'servers';
 						referencedColumns: ['id'];
 					}
 				];
@@ -514,6 +1059,13 @@ export type Database = {
 					total_time_ms?: number | null;
 				};
 				Relationships: [
+					{
+						foreignKeyName: 'results_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'championship_race_results';
+						referencedColumns: ['session_id'];
+					},
 					{
 						foreignKeyName: 'results_session_id_fkey';
 						columns: ['session_id'];
@@ -621,6 +1173,13 @@ export type Database = {
 						foreignKeyName: 'session_cars_session_id_fkey';
 						columns: ['session_id'];
 						isOneToOne: false;
+						referencedRelation: 'championship_race_results';
+						referencedColumns: ['session_id'];
+					},
+					{
+						foreignKeyName: 'session_cars_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
 						referencedRelation: 'sessions';
 						referencedColumns: ['id'];
 					}
@@ -705,6 +1264,13 @@ export type Database = {
 						foreignKeyName: 'sessions_duplicate_of_fkey';
 						columns: ['duplicate_of'];
 						isOneToOne: false;
+						referencedRelation: 'championship_race_results';
+						referencedColumns: ['session_id'];
+					},
+					{
+						foreignKeyName: 'sessions_duplicate_of_fkey';
+						columns: ['duplicate_of'];
+						isOneToOne: false;
 						referencedRelation: 'sessions';
 						referencedColumns: ['id'];
 					},
@@ -716,6 +1282,40 @@ export type Database = {
 						referencedColumns: ['id'];
 					}
 				];
+			};
+			supporters: {
+				Row: {
+					active: boolean;
+					created_at: string;
+					display_name: string;
+					id: number;
+					since: string | null;
+					sort_order: number;
+					steam_guid: string | null;
+					tier: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					active?: boolean;
+					created_at?: string;
+					display_name: string;
+					id?: number;
+					since?: string | null;
+					sort_order?: number;
+					steam_guid?: string | null;
+					tier: string;
+				};
+				Update: {
+					active?: boolean;
+					created_at?: string;
+					display_name?: string;
+					id?: number;
+					since?: string | null;
+					sort_order?: number;
+					steam_guid?: string | null;
+					tier?: string;
+				};
+				Relationships: [];
 			};
 			track_info: {
 				Row: {
@@ -753,6 +1353,15 @@ export type Database = {
 			};
 		};
 		Views: {
+			achievement_stats: {
+				Row: {
+					key: string;
+					share: number | null;
+					unlocked: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
 			car_catalog: {
 				Row: {
 					acceleration_s: number | null;
@@ -797,6 +1406,123 @@ export type Database = {
 					laps: number | null;
 					last_date: string | null;
 					sessions: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			championship_race_results: {
+				Row: {
+					best_lap_ms: number | null;
+					championship_id: number;
+					classified: boolean | null;
+					date: string;
+					disqualified: boolean;
+					driver_guid: string | null;
+					driver_name: string | null;
+					num_laps: number;
+					points: number | null;
+					position: number;
+					race_in_round: number | null;
+					round_name: string;
+					round_number: number | null;
+					session_id: number;
+					team_name: string | null;
+					track_config: string;
+					track_name: string;
+				};
+				ComputedFields: never;
+				Relationships: [
+					{
+						foreignKeyName: 'championship_manager_ids_championship_id_fkey';
+						columns: ['championship_id'];
+						isOneToOne: false;
+						referencedRelation: 'championships';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			championship_standings: {
+				Row: {
+					best_finish: number | null;
+					championship_id: number;
+					driver_guid: string | null;
+					driver_name: string | null;
+					podiums: number | null;
+					points: number | null;
+					standing: number | null;
+					starts: number | null;
+					team_name: string | null;
+					wins: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [
+					{
+						foreignKeyName: 'championship_manager_ids_championship_id_fkey';
+						columns: ['championship_id'];
+						isOneToOne: false;
+						referencedRelation: 'championships';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			championship_team_standings: {
+				Row: {
+					championship_id: number;
+					drivers: number | null;
+					podiums: number | null;
+					points: number | null;
+					standing: number | null;
+					team_name: string | null;
+					wins: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [
+					{
+						foreignKeyName: 'championship_manager_ids_championship_id_fkey';
+						columns: ['championship_id'];
+						isOneToOne: false;
+						referencedRelation: 'championships';
+						referencedColumns: ['id'];
+					}
+				];
+			};
+			community_stats: {
+				Row: {
+					cars: number | null;
+					drivers: number | null;
+					first_date: string | null;
+					id: number | null;
+					km: number | null;
+					lap_records: number | null;
+					laps: number | null;
+					nations: number | null;
+					races: number | null;
+					races_by_weekday: Json | null;
+					refreshed_at: string | null;
+					sessions: number | null;
+					tracks: number | null;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
+			driver_rating_stats: {
+				Row: {
+					avg_contacts_per_minute: number | null;
+					driver_guid: string;
+					elo: number;
+					last_change: string | null;
+					license: string;
+					next_license: string | null;
+					peak_elo: number | null;
+					percentile_rank: number | null;
+					range_max: number | null;
+					range_min: number | null;
+					rank: number | null;
+					rated_drivers: number | null;
+					rated_races: number | null;
+					safety_rating: string | null;
+					start_elo: number | null;
+					synced_at: string;
 				};
 				ComputedFields: never;
 				Relationships: [];
@@ -857,6 +1583,13 @@ export type Database = {
 						foreignKeyName: 'laps_session_id_fkey';
 						columns: ['session_id'];
 						isOneToOne: false;
+						referencedRelation: 'championship_race_results';
+						referencedColumns: ['session_id'];
+					},
+					{
+						foreignKeyName: 'laps_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
 						referencedRelation: 'sessions';
 						referencedColumns: ['id'];
 					},
@@ -893,6 +1626,13 @@ export type Database = {
 				};
 				ComputedFields: never;
 				Relationships: [
+					{
+						foreignKeyName: 'session_cars_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'championship_race_results';
+						referencedColumns: ['session_id'];
+					},
 					{
 						foreignKeyName: 'session_cars_session_id_fkey';
 						columns: ['session_id'];
@@ -1003,8 +1743,47 @@ export type Database = {
 				ComputedFields: never;
 				Relationships: [];
 			};
+			upcoming_events: {
+				Row: {
+					car_models: string[] | null;
+					championship_id: number | null;
+					description: string | null;
+					ends_at: string | null;
+					id: number;
+					image_url: string | null;
+					interested_count: number | null;
+					location: string | null;
+					name: string;
+					series_name: string | null;
+					series_slug: string | null;
+					starts_at: string;
+					status: string;
+					title: string;
+					track_config: string | null;
+					track_name: string | null;
+					url: string | null;
+				};
+				ComputedFields: never;
+				Relationships: [
+					{
+						foreignKeyName: 'calendar_events_championship_id_fkey';
+						columns: ['championship_id'];
+						isOneToOne: false;
+						referencedRelation: 'championships';
+						referencedColumns: ['id'];
+					}
+				];
+			};
 		};
 		Functions: {
+			award_achievements: {
+				Args: Record<PropertyKey, never>;
+				Returns: {
+					achievement_key: string;
+					driver_guid: string;
+				}[];
+			};
+			current_steam_guid: { Args: Record<PropertyKey, never>; Returns: string };
 			refresh_stats: { Args: Record<PropertyKey, never>; Returns: undefined };
 			session_filter_options: {
 				Args: Record<PropertyKey, never>;

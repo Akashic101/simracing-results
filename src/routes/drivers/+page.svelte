@@ -1,100 +1,162 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { untrack } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import SearchIcon from '@lucide/svelte/icons/search';
-	import EmptyRow from '#lib/components/EmptyRow.svelte';
-	import PageHeader from '#lib/components/PageHeader.svelte';
-	import Pagination from '#lib/components/Pagination.svelte';
-	import TableCard from '#lib/components/TableCard.svelte';
-	import { Input } from '#lib/components/ui/input/index.ts';
-	import * as Table from '#lib/components/ui/table/index.ts';
 	import { day, number } from '#lib/format.ts';
-	import { driverHref, driversHref } from '#lib/links.ts';
+	import { compareHref, driverHref, driversHref } from '#lib/links.ts';
+	import { byName, fold, initial } from '#lib/names.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const columns = [
-		{ key: 'sessions', label: 'Sessions' },
-		{ key: 'races', label: 'Races' },
-		{ key: 'wins', label: 'Wins' },
-		{ key: 'podiums', label: 'Podiums' },
-		{ key: 'laps', label: 'Laps' },
-		{ key: 'last_seen', label: 'Last seen' }
-	] as const;
+	const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
+	const PAGE_SIZE = 100;
+
+	// Start from the URL; afterwards the page keeps its own state (and mirrors it to the URL).
+	let q = $state(untrack(() => data.q));
+	let letter = $state(untrack(() => data.letter));
+	let all = $state(untrack(() => data.all));
+	let shown = $state(PAGE_SIZE);
+
+	const sorted = $derived([...data.drivers].sort((a, b) => byName(a.name, b.name)));
+	const pool = $derived(all ? sorted : sorted.filter((d) => (d.races ?? 0) > 0));
+	const withRace = $derived(data.drivers.filter((d) => (d.races ?? 0) > 0).length);
+	const available = $derived(new Set(pool.map((d) => initial(d.name))));
+
+	const filtered = $derived.by(() => {
+		const needle = fold(q.trim());
+		return pool.filter(
+			(d) =>
+				(!letter || initial(d.name) === letter) &&
+				(!needle || fold(d.name).includes(needle) || fold(d.nation).includes(needle))
+		);
+	});
+
+	// Keep the URL shareable without reloading the page.
+	$effect(() => {
+		const url = driversHref({ q: q.trim(), letter, all: all ? 1 : null });
+		if (url !== page.url.pathname + page.url.search) void replaceState(url, {});
+	});
+
+	function pickLetter(l: string) {
+		letter = letter === l ? '' : l;
+		shown = PAGE_SIZE;
+	}
 </script>
 
-<svelte:head><title>Drivers · Race Results</title></svelte:head>
+<svelte:head><title>Drivers · Syndicate Motorsport</title></svelte:head>
 
-<PageHeader
-	title="Drivers"
-	description="{number(data.total)} drivers, combined across all servers"
-/>
+<header class="mb-8 max-w-3xl">
+	<p class="eyebrow text-primary">Community</p>
+	<h1 class="mt-3 display text-4xl sm:text-5xl">The drivers</h1>
+	<p class="mt-4 text-lg text-muted-foreground">
+		{number(data.drivers.length)} drivers from {data.nations} nations have set a lap on our servers,
+		{number(data.newThisYear)} of them new this year. Find anyone by name or nation; every profile builds
+		itself from every session they drove.
+	</p>
+</header>
 
-<form
-	class="mb-4"
-	onsubmit={(e) => {
-		e.preventDefault();
-		const value = new FormData(e.currentTarget).get('q');
-		const q = typeof value === 'string' ? value.trim() : '';
-		void goto(driversHref({ q, sort: data.sort }), { reset: false });
-	}}
->
-	<div class="relative max-w-sm">
+<form role="search" aria-label="Find a driver" class="mb-4" onsubmit={(e) => e.preventDefault()}>
+	<label for="driver-search" class="sr-only">Search drivers or nations</label>
+	<div class="relative max-w-2xl">
 		<SearchIcon
-			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+			class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
 		/>
-		<Input
-			name="q"
+		<input
+			id="driver-search"
 			type="search"
-			class="pl-8"
-			placeholder="Search drivers… (Enter)"
-			value={data.q}
-			aria-label="Driver name"
+			bind:value={q}
+			oninput={() => (shown = PAGE_SIZE)}
+			placeholder="Search a driver or nation"
+			autocomplete="off"
+			class="h-14 w-full rounded-lg border border-input bg-card pr-4 pl-12 text-lg outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring"
 		/>
 	</div>
 </form>
 
-<TableCard>
-	<Table.Header>
-		<Table.Row>
-			<Table.Head>Driver</Table.Head>
-			{#each columns as c (c.key)}
-				<Table.Head class="text-right" aria-sort={data.sort === c.key ? 'descending' : undefined}>
-					<a
-						href={driversHref({ q: data.q, sort: c.key })}
-						class={data.sort === c.key
-							? 'text-foreground'
-							: 'text-muted-foreground hover:text-foreground'}
-					>
-						{c.label}{data.sort === c.key ? ' ↓' : ''}
-					</a>
-				</Table.Head>
-			{/each}
-		</Table.Row>
-	</Table.Header>
-	<Table.Body>
-		{#each data.drivers as d (d.guid)}
-			<Table.Row>
-				<Table.Cell>
-					<a class="font-medium link" href={driverHref(d.guid ?? '')}>{d.name}</a>
-					{#if d.nation}<span class="ml-1 text-xs text-muted-foreground">{d.nation}</span>{/if}
-				</Table.Cell>
-				<Table.Cell class="text-right num">{number(d.sessions)}</Table.Cell>
-				<Table.Cell class="text-right num">{number(d.races)}</Table.Cell>
-				<Table.Cell class="text-right num">{number(d.wins)}</Table.Cell>
-				<Table.Cell class="text-right num">{number(d.podiums)}</Table.Cell>
-				<Table.Cell class="text-right num">{number(d.laps)}</Table.Cell>
-				<Table.Cell class="text-right text-muted-foreground num">{day(d.last_seen)}</Table.Cell>
-			</Table.Row>
-		{:else}
-			<EmptyRow colspan={7} text="No drivers found." />
+<nav aria-label="Jump to letter" class="mb-6">
+	<ul class="flex flex-wrap gap-1">
+		{#each LETTERS as l (l)}
+			<li>
+				<button
+					type="button"
+					class={[
+						'grid size-9 place-items-center rounded-md text-sm font-bold',
+						letter === l
+							? 'bg-primary text-primary-foreground'
+							: available.has(l)
+								? 'hover:bg-secondary'
+								: 'text-muted-foreground/40'
+					]}
+					aria-pressed={letter === l}
+					disabled={!available.has(l) && letter !== l}
+					onclick={() => pickLetter(l)}
+				>
+					{l}
+				</button>
+			</li>
 		{/each}
-	</Table.Body>
-</TableCard>
+	</ul>
+</nav>
 
-<Pagination
-	page={data.page}
-	pageSize={data.pageSize}
-	total={data.total}
-	href={(p: number) => driversHref({ q: data.q, sort: data.sort, page: p > 1 ? p : null })}
-/>
+<div class="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+	<p aria-live="polite">
+		{number(filtered.length)}
+		{filtered.length === 1 ? 'driver' : 'drivers'}{letter
+			? ` starting with ${letter}`
+			: ''}{q.trim() ? ` matching “${q.trim()}”` : ''} · A–Z
+	</p>
+	<div class="flex flex-wrap items-center gap-5">
+		<label class="flex items-center gap-2">
+			<input type="checkbox" bind:checked={all} class="size-4 accent-primary" />
+			Include {number(data.drivers.length - withRace)} drivers without a race
+		</label>
+		<a class="font-semibold text-primary hover:underline" href={compareHref()}>
+			Compare two drivers →
+		</a>
+	</div>
+</div>
+
+<div class="overflow-x-auto rounded-lg border bg-card">
+	<table class="w-full text-sm">
+		<thead>
+			<tr class="text-left text-xs tracking-widest text-muted-foreground uppercase">
+				<th class="px-4 py-3 font-bold">Driver</th>
+				<th class="px-4 py-3 font-bold">Nation</th>
+				<th class="px-4 py-3 font-bold">Racing since</th>
+				<th class="px-4 py-3 font-bold">Last seen</th>
+				<th class="px-4 py-3 text-right font-bold">Races</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each filtered.slice(0, shown) as d (d.guid)}
+				<tr class="border-t hover:bg-secondary/40">
+					<td class="px-4 py-3">
+						<a class="font-semibold hover:text-primary" href={driverHref(d.guid ?? '')}>{d.name}</a>
+					</td>
+					<td class="px-4 py-3 text-muted-foreground">{d.nation ?? '–'}</td>
+					<td class="px-4 py-3 text-muted-foreground num">{day(d.first_seen)}</td>
+					<td class="px-4 py-3 text-muted-foreground num">{day(d.last_seen)}</td>
+					<td class="px-4 py-3 text-right num">{number(d.races)}</td>
+				</tr>
+			{:else}
+				<tr>
+					<td colspan="5" class="px-4 py-12 text-center text-muted-foreground">
+						No driver matches. Try another spelling, or include drivers without a race.
+					</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+</div>
+
+{#if filtered.length > shown}
+	<button
+		type="button"
+		class="mt-4 min-h-11 rounded-md border border-input px-5 font-semibold hover:border-primary"
+		onclick={() => (shown += PAGE_SIZE)}
+	>
+		Show {Math.min(PAGE_SIZE, filtered.length - shown)} more of {number(filtered.length - shown)}
+	</button>
+{/if}

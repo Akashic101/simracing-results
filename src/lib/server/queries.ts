@@ -63,3 +63,60 @@ export async function carNames(): Promise<[string, string][]> {
 	carCache = { at: Date.now(), rows: rows.map((r) => [r.model, r.name]) };
 	return carCache.rows;
 }
+
+/** Every race result of a driver (one row per race; a driver listed twice keeps the better position). */
+export async function driverRaces(guid: string) {
+	const rows = await fetchAll((from, to) =>
+		supabase
+			.from('results')
+			.select(
+				'position, grid_position, num_laps, disqualified, best_lap_ms, car_model, session:sessions!inner(id, file_name, date, track_name, track_config, event_name, driver_count, type, duplicate_of, server:servers!inner(slug))'
+			)
+			.eq('driver_guid', guid)
+			.eq('session.type', 'RACE')
+			.is('session.duplicate_of', null)
+			.order('session_id')
+			.order('position')
+			.range(from, to)
+	);
+	const bySession = new Map<number, (typeof rows)[number]>();
+	for (const r of rows) if (!bySession.has(r.session.id)) bySession.set(r.session.id, r);
+	return [...bySession.values()]
+		.map((r) => ({
+			sessionId: r.session.id,
+			server: r.session.server.slug,
+			file: r.session.file_name,
+			date: r.session.date,
+			track: r.session.track_name,
+			config: r.session.track_config,
+			event: r.session.event_name,
+			field: r.session.driver_count,
+			position: r.position,
+			grid: r.grid_position,
+			classified: r.num_laps > 0 && !r.disqualified,
+			disqualified: r.disqualified,
+			car: r.car_model,
+			bestLapMs: r.best_lap_ms
+		}))
+		.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export type DriverRace = Awaited<ReturnType<typeof driverRaces>>[number];
+
+/** Best clean lap per track layout and car over all servers. */
+export async function driverBestLaps(guid: string) {
+	const rows = must(
+		await supabase
+			.from('lap_records')
+			.select('track_name, track_config, car_model, lap_time_ms, date')
+			.eq('driver_guid', guid)
+			.order('date', { ascending: false })
+	);
+	const best = new Map<string, (typeof rows)[number]>();
+	for (const r of rows) {
+		const k = `${r.track_name}|${r.track_config}|${r.car_model}`;
+		const cur = best.get(k);
+		if (!cur || (r.lap_time_ms ?? Infinity) < (cur.lap_time_ms ?? Infinity)) best.set(k, r);
+	}
+	return [...best.values()].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+}

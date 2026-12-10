@@ -1,50 +1,61 @@
-import { must, servers } from '#lib/server/queries.ts';
+import { redirect } from '@sveltejs/kit';
+import { fetchAll } from '#lib/server/queries.ts';
 import { supabase } from '#lib/server/supabase.ts';
 import type { PageServerLoad } from './$types';
 
-const PAGE_SIZE = 50;
+// The results list used to live at "/": keep old filtered links working.
+const RESULT_PARAMS = ['server', 'type', 'track', 'q', 'page'];
 
-export const load: PageServerLoad = async ({ url }) => {
-	const server = url.searchParams.get('server') ?? '';
-	const type = url.searchParams.get('type') ?? '';
-	const track = url.searchParams.get('track') ?? '';
-	const q = (url.searchParams.get('q') ?? '').trim();
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+export const load: PageServerLoad = async ({ url, setHeaders }) => {
+	if (RESULT_PARAMS.some((p) => url.searchParams.has(p))) redirect(308, `/results${url.search}`);
 
-	let query = supabase
-		.from('sessions')
-		.select(
-			'id, file_name, type, variant, date, track_name, track_config, event_name, driver_count, lap_count, leader_name, leader_guid, server:servers!inner(slug, name)',
-			{ count: 'exact' }
-		)
-		.is('duplicate_of', null)
-		.order('date', { ascending: false })
-		.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-
-	if (server) query = query.eq('server.slug', server);
-	if (type === 'time-attack') query = query.eq('variant', 'time-attack');
-	else if (type === 'PRACTICE')
-		query = query.eq('type', 'PRACTICE').or('variant.is.null,variant.neq.time-attack');
-	else if (type) query = query.eq('type', type);
-	if (track) query = query.eq('track_name', track);
-	if (q) query = query.ilike('event_name', `%${q.replace(/[%_]/g, '\\$&')}%`);
-
-	const [sessions, serverList, options] = await Promise.all([
-		query,
-		servers(),
-		supabase.rpc('session_filter_options')
+	// Optional sections: a failed query (or a table that doesn't exist yet) hides the section
+	// instead of breaking the home page.
+	const [stats, upcoming, series, championships, races] = await Promise.all([
+		supabase.from('community_stats').select('*').maybeSingle(),
+		supabase
+			.from('upcoming_events')
+			.select('id, title, name, starts_at, url, series_name, series_slug, track_name, track_config')
+			.order('starts_at')
+			.limit(4),
+		supabase
+			.from('race_series')
+			.select('slug, name, description, weekday, start_time, time_zone')
+			.eq('active', true)
+			.order('sort_order'),
+		supabase
+			.from('championships')
+			.select('slug, name, season, description, status, start_date, round_count')
+			.in('status', ['signup', 'running'])
+			.order('start_date'),
+		supabase
+			.from('sessions')
+			.select(
+				'id, file_name, date, track_name, track_config, event_name, driver_count, leader_name, leader_guid, server:servers!inner(slug)'
+			)
+			.eq('type', 'RACE')
+			.is('duplicate_of', null)
+			.gt('driver_count', 1)
+			.order('date', { ascending: false })
+			.limit(6)
 	]);
 
-	const opts = must(options);
+	// Until community_stats exists (migration 20261210200000), count drivers directly.
+	let community = stats.data;
+	if (!community) {
+		const drivers = await fetchAll((from, to) =>
+			supabase.from('drivers').select('nation').order('guid').range(from, to)
+		);
+		const nations = new Set(drivers.map((d) => d.nation).filter(Boolean)).size;
+		community = { drivers: drivers.length, nations } as NonNullable<typeof stats.data>;
+	}
+
+	setHeaders({ 'cache-control': 'public, max-age=120' });
 	return {
-		sessions: must(sessions),
-		total: sessions.count ?? 0,
-		page,
-		pageSize: PAGE_SIZE,
-		filters: { server, type, track, q },
-		servers: serverList,
-		tracks: opts
-			.filter((o) => o.kind === 'track')
-			.map((o) => ({ value: o.value, sessions: o.sessions }))
+		stats: community,
+		upcoming: upcoming.data ?? [],
+		series: series.data ?? [],
+		championships: championships.data ?? [],
+		races: races.data ?? []
 	};
 };

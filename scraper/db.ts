@@ -87,6 +87,24 @@ export async function refreshStats(sql: Sql) {
 	await sql`select public.refresh_stats()`;
 }
 
+export interface Unlock {
+	driver_guid: string;
+	achievement_key: string;
+}
+
+/**
+ * Unlocks threshold achievements (races, wins, laps, tracks …) that drivers have reached.
+ * Run after refreshStats. Returns only the new unlocks; nothing is ever taken away.
+ */
+export async function awardAchievements(sql: ISql): Promise<Unlock[]> {
+	const [fn] = await sql<{ ok: boolean }[]>`
+		select to_regprocedure('public.award_achievements()') is not null as ok`;
+	if (!fn?.ok) return []; // migration not applied yet
+	return [
+		...(await sql<Unlock[]>`select driver_guid, achievement_key from public.award_achievements()`)
+	];
+}
+
 export function hashContent(text: string): string {
 	return createHash('sha256').update(text).digest('hex');
 }

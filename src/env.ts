@@ -13,5 +13,10 @@ export const variables = defineEnvVars({
 	SUPABASE_ANON_KEY: {
 		description:
 			'Supabase publishable / anon key. Read-only thanks to row level security; never use the service-role key here.'
+	},
+	SUPABASE_SERVICE_ROLE_KEY: {
+		description:
+			'Supabase secret / service-role key. Server only, used for one thing: saving a Steam link after Steam confirmed it. Without it, linking Steam is switched off.',
+		schema: (value) => value?.trim() || undefined
 	}
 });

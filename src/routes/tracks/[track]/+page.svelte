@@ -3,7 +3,7 @@
 		carHref,
 		driverHref,
 		sessionHref,
-		sessionsHref,
+		resultsHref,
 		trackHref,
 		tracksHref
 	} from '#lib/links.ts';
@@ -55,7 +55,7 @@
 </script>
 
 <svelte:head>
-	<title>{tracks.label(data.track, data.config)} · Tracks · Race Results</title>
+	<title>{tracks.label(data.track, data.config)} · Tracks · Syndicate Motorsport</title>
 </svelte:head>
 
 <PageHeader
@@ -235,7 +235,7 @@
 <section>
 	<div class="mb-3 flex items-end justify-between gap-3">
 		<h2 class="text-lg font-semibold tracking-tight">Recent sessions</h2>
-		<Button variant="ghost" size="sm" href={sessionsHref({ track: data.track })}>
+		<Button variant="ghost" size="sm" href={resultsHref({ track: data.track })}>
 			All sessions<ArrowRightIcon />
 		</Button>
 	</div>

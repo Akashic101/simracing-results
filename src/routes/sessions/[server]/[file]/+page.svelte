@@ -17,7 +17,7 @@
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import * as Collapsible from '#lib/components/ui/collapsible/index.ts';
 	import * as Table from '#lib/components/ui/table/index.ts';
-	import { carHref, driverHref, sessionsHref, teamHref, trackHref } from '#lib/links.ts';
+	import { carHref, driverHref, resultsHref, trackHref } from '#lib/links.ts';
 	import { teamKey } from '#lib/teams.ts';
 	import type { ChartLap } from '#lib/chart.ts';
 	import LapChart from '#lib/components/LapChart.svelte';
@@ -193,11 +193,11 @@
 
 <svelte:head>
 	<title
-		>{tracks.label(s.track_name, s.track_config)} · {s.event_name || s.type} · Race Results</title
+		>{tracks.label(s.track_name, s.track_config)} · {s.event_name || s.type} · Syndicate Motorsport</title
 	>
 </svelte:head>
 
-<PageHeader back={{ href: sessionsHref(), label: 'Sessions' }}>
+<PageHeader back={{ href: resultsHref(), label: 'Results' }}>
 	{#snippet eyebrow()}
 		<SessionBadge type={s.type} variant={s.variant} />
 		<span class="text-sm text-muted-foreground">{dateTime(s.date)}</span>
@@ -302,16 +302,7 @@
 								</span>{/if}
 						</Table.Cell>
 						<Table.Cell class="max-w-48 truncate text-muted-foreground">
-							{#if team}
-								{@const tk = teamKey(team)}
-								{#if tk}<a
-										class="hover:text-foreground"
-										href={teamHref(tk)}
-										onclick={(e) => e.stopPropagation()}
-									>
-										{team}
-									</a>{/if}
-							{/if}
+							{#if team && teamKey(team)}{team}{/if}
 						</Table.Cell>
 						<Table.Cell class="text-muted-foreground">
 							{#if carNames.has(r.car_model)}<a class="link" href={carHref(r.car_model ?? '')}>
