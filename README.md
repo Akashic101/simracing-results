@@ -1,6 +1,8 @@
-# Simracing results
+# Syndicate Motorsport Hub
 
-Collects every session result from our Assetto Corsa Server Manager servers, stores it in Supabase and shows it on a SvelteKit website.
+Syndicate Motorsport's website and data: results from our Assetto Corsa servers, driver profiles with ELO, licences and achievements, Discord and Steam sign-in, the race calendar from Discord, and the yearly Wrapped.
+
+The results part collects every session result from our Assetto Corsa Server Manager servers, stores it in Supabase and shows it on the SvelteKit website.
 
 ```
 AC Server Manager (several servers)  ──scraper──▶  Supabase (Postgres)  ──▶  SvelteKit website
