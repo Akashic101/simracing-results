@@ -88,3 +88,32 @@ export function driverWrappedFileHref(guid: string, file: string, v?: string): R
 		{ guid, file }
 	);
 }
+
+/** Admin pages: only members with the Mod role on Discord. */
+export function adminHref(): ResolvedPathname {
+	return resolve('/admin');
+}
+
+export function adminAchievementsHref(params: Params = {}): ResolvedPathname {
+	return resolve(`/admin/achievements${query(params)}` as `/admin/achievements?${string}`);
+}
+
+export function adminAchievementNewHref(): ResolvedPathname {
+	return resolve('/admin/achievements/new');
+}
+
+export function adminAchievementEditHref(key: string): ResolvedPathname {
+	return resolve('/admin/achievements/edit/[key]', { key });
+}
+
+/** Automatic achievements drivers have reached but don't have yet, to approve. */
+export function adminAchievementCheckHref(): ResolvedPathname {
+	return resolve('/admin/achievements/check');
+}
+
+/** Award achievements to a driver by hand, or take them away. */
+export function adminAwardHref(params: Params = {}): ResolvedPathname {
+	return resolve(
+		`/admin/achievements/award${query(params)}` as `/admin/achievements/award?${string}`
+	);
+}

@@ -3,7 +3,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { accountHref, driverHref, wrappedHref } from '#lib/links.ts';
+	import { accountHref, adminHref, driverHref, wrappedHref } from '#lib/links.ts';
 	import { WRAPPED_YEAR } from '#lib/wrapped.ts';
 	import type { SessionInfo } from '#lib/session.ts';
 	import { clientSession } from '#lib/session-client.ts';
@@ -100,6 +100,16 @@
 						{/if}
 					</a>
 				</li>
+				{#if info.mod}
+					<li>
+						<a
+							href={adminHref()}
+							class="flex min-h-10 items-center rounded-md px-3 font-semibold hover:bg-secondary"
+						>
+							Admin
+						</a>
+					</li>
+				{/if}
 				<li>
 					<form method="POST" action={resolve('/auth/signout')}>
 						<button

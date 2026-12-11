@@ -201,35 +201,55 @@ async function main() {
 	const report: string[] = [];
 	try {
 		await db.begin(async (tx) => {
+			// Mod changes on the admin page win: deleted achievements stay deleted, edited ones keep
+			// their edits, and unlocks a mod took away aren't copied back.
+			const removed = new Set(
+				(await tx<{ key: string }[]>`select key from public.achievement_removals`).map((r) => r.key)
+			);
+			const revoked = new Set(
+				(
+					await tx<{ driver_guid: string; achievement_key: string }[]>`
+						select driver_guid, achievement_key from public.driver_achievement_revocations`
+				).map((r) => `${r.driver_guid}|${r.achievement_key}`)
+			);
+
 			// Achievement definitions: names and rules follow the old project; icons stay as uploaded.
-			const defs = data.achievements.map((a) => ({
-				key: a.key,
-				name: a.name,
-				description: a.description ?? '',
-				category: normaliseCategory(a.category),
-				rule: achievementRule(a)?.rule ?? null,
-				threshold: achievementRule(a)?.threshold ?? a.threshold,
-				level: Math.min(4, Math.max(1, a.level ?? 1)),
-				hidden: !!a.hidden,
-				sort_order: a.id,
-				legacy_id: a.id
-			}));
-			const d = await tx`
+			const defs = data.achievements
+				.filter((a) => !removed.has(a.key))
+				.map((a) => ({
+					key: a.key,
+					name: a.name,
+					description: a.description ?? '',
+					category: normaliseCategory(a.category),
+					rule: achievementRule(a)?.rule ?? null,
+					threshold: achievementRule(a)?.threshold ?? a.threshold,
+					level: Math.min(4, Math.max(1, a.level ?? 1)),
+					hidden: !!a.hidden,
+					sort_order: a.id,
+					legacy_id: a.id
+				}));
+			const d = defs.length
+				? await tx`
 				insert into public.achievements ${tx(defs)}
 				on conflict (key) do update set
 					name = excluded.name, description = excluded.description, category = excluded.category,
 					rule = excluded.rule, threshold = excluded.threshold, level = excluded.level,
 					hidden = excluded.hidden, sort_order = excluded.sort_order, legacy_id = excluded.legacy_id
-				where (achievements.name, achievements.description, achievements.category, achievements.rule,
+				where achievements.edited_at is null
+					and (achievements.name, achievements.description, achievements.category, achievements.rule,
 					achievements.threshold, achievements.level, achievements.hidden)
 					is distinct from (excluded.name, excluded.description, excluded.category, excluded.rule,
-					excluded.threshold, excluded.level, excluded.hidden)`;
+					excluded.threshold, excluded.level, excluded.hidden)`
+				: { count: 0 };
 			report.push(`achievements: ${d.count} added or changed`);
 
 			// Unlocks: added, never removed (an unlock stays even if the old project drops it).
+			const unlocks = data.unlocks.filter(
+				(u) => !removed.has(u.key) && !revoked.has(`${u.driver_guid}|${u.key}`)
+			);
 			let added = 0;
-			for (let i = 0; i < data.unlocks.length; i += 1000) {
-				const rows = data.unlocks.slice(i, i + 1000).map((u) => ({
+			for (let i = 0; i < unlocks.length; i += 1000) {
+				const rows = unlocks.slice(i, i + 1000).map((u) => ({
 					driver_guid: u.driver_guid,
 					achievement_key: u.key,
 					unlocked_at: u.unlocked_at,

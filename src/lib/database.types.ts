@@ -40,11 +40,32 @@ export type Database = {
 				};
 				Relationships: [];
 			};
+			achievement_removals: {
+				Row: {
+					key: string;
+					removed_at: string;
+					removed_by: string | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					key: string;
+					removed_at?: string;
+					removed_by?: string | null;
+				};
+				Update: {
+					key?: string;
+					removed_at?: string;
+					removed_by?: string | null;
+				};
+				Relationships: [];
+			};
 			achievements: {
 				Row: {
 					category: string;
 					created_at: string;
 					description: string;
+					edited_at: string | null;
+					edited_by: string | null;
 					hidden: boolean;
 					icon_url: string | null;
 					key: string;
@@ -60,6 +81,8 @@ export type Database = {
 					category: string;
 					created_at?: string;
 					description: string;
+					edited_at?: string | null;
+					edited_by?: string | null;
 					hidden?: boolean;
 					icon_url?: string | null;
 					key: string;
@@ -74,6 +97,8 @@ export type Database = {
 					category?: string;
 					created_at?: string;
 					description?: string;
+					edited_at?: string | null;
+					edited_by?: string | null;
 					hidden?: boolean;
 					icon_url?: string | null;
 					key?: string;
@@ -822,9 +847,47 @@ export type Database = {
 				};
 				Relationships: [];
 			};
+			driver_achievement_revocations: {
+				Row: {
+					achievement_key: string;
+					driver_guid: string;
+					revoked_at: string;
+					revoked_by: string | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					achievement_key: string;
+					driver_guid: string;
+					revoked_at?: string;
+					revoked_by?: string | null;
+				};
+				Update: {
+					achievement_key?: string;
+					driver_guid?: string;
+					revoked_at?: string;
+					revoked_by?: string | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'driver_achievement_revocations_achievement_key_fkey';
+						columns: ['achievement_key'];
+						isOneToOne: false;
+						referencedRelation: 'achievement_stats';
+						referencedColumns: ['key'];
+					},
+					{
+						foreignKeyName: 'driver_achievement_revocations_achievement_key_fkey';
+						columns: ['achievement_key'];
+						isOneToOne: false;
+						referencedRelation: 'achievements';
+						referencedColumns: ['key'];
+					}
+				];
+			};
 			driver_achievements: {
 				Row: {
 					achievement_key: string;
+					awarded_by: string | null;
 					driver_guid: string;
 					source: string;
 					unlocked_at: string;
@@ -832,12 +895,14 @@ export type Database = {
 				ComputedFields: never;
 				Insert: {
 					achievement_key: string;
+					awarded_by?: string | null;
 					driver_guid: string;
 					source?: string;
 					unlocked_at?: string;
 				};
 				Update: {
 					achievement_key?: string;
+					awarded_by?: string | null;
 					driver_guid?: string;
 					source?: string;
 					unlocked_at?: string;
@@ -1983,6 +2048,23 @@ export type Database = {
 			};
 		};
 		Functions: {
+			achievement_candidates: {
+				Args: Record<PropertyKey, never>;
+				Returns: {
+					achievement_key: string;
+					driver_guid: string;
+					value: number;
+				}[];
+			};
+			admin_award_achievements: {
+				Args: { p_by: string; p_guids: string[]; p_keys: string[]; p_source: string };
+				Returns: number;
+			};
+			admin_delete_achievement: { Args: { p_by: string; p_key: string }; Returns: boolean };
+			admin_revoke_achievement: {
+				Args: { p_by: string; p_guid: string; p_key: string };
+				Returns: boolean;
+			};
 			award_achievements: {
 				Args: Record<PropertyKey, never>;
 				Returns: {

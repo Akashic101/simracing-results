@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { displayName } from '#lib/server/auth.ts';
+import { isModOrFalse } from '#lib/server/mods.ts';
 import type { SessionInfo } from '#lib/session.ts';
 import type { RequestHandler } from './$types';
 
@@ -16,6 +17,7 @@ export const GET: RequestHandler = async ({ locals, setHeaders }) => {
 		signedIn: true,
 		name: displayName(user, account),
 		avatarUrl: account?.discord_avatar_url ?? null,
-		steamGuid: account?.steam_guid ?? null
+		steamGuid: account?.steam_guid ?? null,
+		mod: await isModOrFalse(session)
 	} satisfies SessionInfo);
 };

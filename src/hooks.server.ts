@@ -1,5 +1,8 @@
+import { error, redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
+import { isAdminPath } from '#lib/mods.ts';
 import { accountFor, currentUser, userClient } from '#lib/server/auth.ts';
+import { DiscordUnavailable, isMod } from '#lib/server/mods.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const supabase = userClient(event.cookies);
@@ -12,6 +15,26 @@ export const handle: Handle = async ({ event, resolve }) => {
 			user ? { user, account: await accountFor(supabase, user.id) } : null
 		));
 
+	// Admin pages and their forms: only members with the Mod role on Discord. Checked here,
+	// before any load or action runs, so no admin route can forget it.
+	const admin = isAdminPath(event.url.pathname);
+	if (admin) {
+		const current = await event.locals.session();
+		if (!current) {
+			const next = event.url.pathname + event.url.search;
+			redirect(303, `/account?next=${encodeURIComponent(next)}`);
+		}
+		let mod: boolean;
+		try {
+			mod = await isMod(current);
+		} catch (e) {
+			if (!(e instanceof DiscordUnavailable)) throw e;
+			console.error('Admin check:', e.message);
+			error(503, "Couldn't check your Discord roles. Please try again in a minute.");
+		}
+		if (!mod) error(404, 'Not found');
+	}
+
 	const response = await resolve(event, {
 		filterSerializedResponseHeaders: (name) =>
 			name === 'content-range' || name === 'x-supabase-api-version'
@@ -19,7 +42,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// Pages are cached as the same page for everyone. A response that sets or clears a
 	// session cookie belongs to one visitor, so it must never be cached.
-	if (response.headers.getSetCookie().some((c) => c.startsWith('sb-'))) {
+	if (admin || response.headers.getSetCookie().some((c) => c.startsWith('sb-'))) {
 		response.headers.set('cache-control', 'private, no-store');
 	}
 	return response;

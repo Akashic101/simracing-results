@@ -1,0 +1,221 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
+	import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import SectionTitle from '#lib/components/SectionTitle.svelte';
+	import { ruleLabel } from '#lib/admin-achievements.ts';
+	import { day } from '#lib/format.ts';
+	import { adminAchievementsHref, adminAwardHref, driverHref } from '#lib/links.ts';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+
+	let busy = $state(false);
+	const submit = () => {
+		busy = true;
+		return async ({ update }: { update: (o?: { reset?: boolean }) => Promise<void> }) => {
+			await update({ reset: false });
+			busy = false;
+		};
+	};
+
+	const names = $derived(new Map(data.achievements.map((a) => [a.key, a.name])));
+	const unlocked = $derived(new Map(data.unlocks.map((u) => [u.achievement_key, u])));
+
+	const SOURCE: Record<string, string> = {
+		auto: 'automatically',
+		admin: 'by hand',
+		legacy: 'on the old site'
+	};
+
+	const message = $derived.by(() => {
+		if (form?.message) return { ok: false, text: form.message };
+		if (form?.awarded)
+			return { ok: true, text: `Awarded “${names.get(form.awarded) ?? form.awarded}”.` };
+		if (form?.revoked)
+			return { ok: true, text: `Took away “${names.get(form.revoked) ?? form.revoked}”.` };
+		return null;
+	});
+	const revoked = $derived(new Map(data.revoked.map((r) => [r.achievement_key, r])));
+
+	const button =
+		'inline-flex min-h-10 items-center justify-center rounded-md px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50';
+</script>
+
+<svelte:head>
+	<title>Award or take away · Achievements · Admin · Syndicate Motorsport</title>
+	<meta name="robots" content="noindex" />
+</svelte:head>
+
+<PageHeader
+	title="Award or take away"
+	description="Give a driver an achievement by hand, or take one away. Taken-away achievements aren't handed out again automatically until a Mod awards them."
+	back={{ href: adminAchievementsHref(), label: 'Achievements' }}
+/>
+
+{#if !data.canWrite}
+	<p
+		role="alert"
+		class="mb-6 flex gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4"
+	>
+		<CircleAlertIcon class="mt-0.5 size-5 shrink-0 text-destructive" />
+		SUPABASE_SERVICE_ROLE_KEY isn't set on this site, so nothing can be saved.
+	</p>
+{/if}
+
+{#if message}
+	<p
+		role={message.ok ? 'status' : 'alert'}
+		class={[
+			'mb-6 flex gap-3 rounded-lg border p-4',
+			message.ok ? 'border-primary/50 bg-primary/10' : 'border-destructive/50 bg-destructive/10'
+		]}
+	>
+		{#if message.ok}<CircleCheckIcon class="mt-0.5 size-5 shrink-0 text-primary" />
+		{:else}<CircleAlertIcon class="mt-0.5 size-5 shrink-0 text-destructive" />{/if}
+		{message.text}
+	</p>
+{/if}
+
+<div class="grid gap-12">
+	<section aria-labelledby="award">
+		<SectionTitle id="award" title="Driver" />
+		<form method="GET" class="flex flex-wrap gap-2" data-sveltekit-keepfocus>
+			<label class="sr-only" for="q">Driver name or Steam id</label>
+			<input
+				id="q"
+				name="q"
+				value={data.q}
+				placeholder="Driver name or Steam id"
+				autocomplete="off"
+				class="min-h-10 min-w-0 flex-1 rounded-md border bg-background px-3"
+			/>
+			<button class={[button, 'border hover:bg-secondary']}>Find driver</button>
+		</form>
+
+		{#if data.matches}
+			{#if data.matches.length}
+				<ul class="mt-3 flex flex-wrap gap-2">
+					{#each data.matches as d (d.guid)}
+						<li>
+							<a
+								href={adminAwardHref({ q: data.q, driver: d.guid })}
+								aria-current={data.driver?.guid === d.guid ? 'true' : undefined}
+								class="inline-flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm font-semibold hover:bg-secondary aria-[current]:border-primary aria-[current]:text-primary"
+							>
+								{d.name}
+								<span class="font-normal text-muted-foreground">{d.races ?? 0} races</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="mt-3 text-muted-foreground">No driver matches “{data.q}”.</p>
+			{/if}
+		{/if}
+
+		{#if data.driver}
+			{@const d = data.driver}
+			<div class="mt-6 rounded-lg border bg-card">
+				<div class="flex flex-wrap items-baseline justify-between gap-2 border-b px-4 py-3">
+					<h3 class="text-lg font-bold">
+						<a class="hover:underline" href={driverHref(d.guid)}>{d.name}</a>
+					</h3>
+					<span class="text-sm text-muted-foreground">
+						{unlocked.size} of {data.achievements.length} unlocked
+					</span>
+				</div>
+				<ul class="divide-y">
+					{#each data.achievements as a (a.key)}
+						{@const u = unlocked.get(a.key)}
+						<li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+							{#if a.icon_url}
+								<img
+									src={a.icon_url}
+									alt=""
+									width="40"
+									height="40"
+									class={['size-10 rounded', !u && 'opacity-40 grayscale']}
+								/>
+							{:else}
+								<span class="size-10 rounded bg-secondary" aria-hidden="true"></span>
+							{/if}
+							<div class="min-w-0 flex-1 basis-48">
+								<p class="font-semibold">
+									{a.name}{#if a.hidden}<span class="ml-2 text-xs text-muted-foreground">
+											hidden
+										</span>{/if}
+								</p>
+								<p class="text-sm text-muted-foreground">{a.description}</p>
+								<p class="text-xs text-muted-foreground">{ruleLabel(a.rule, a.threshold)}</p>
+							</div>
+							{#if u}
+								<span class="text-sm text-muted-foreground">
+									Unlocked {day(u.unlocked_at)}
+									{SOURCE[u.source] ?? u.source}{#if u.awarded_by}
+										({u.awarded_by}){/if}
+								</span>
+								<form method="POST" action="?/revoke" use:enhance={submit}>
+									<input type="hidden" name="driver" value={d.guid} />
+									<input type="hidden" name="key" value={a.key} />
+									<button
+										class={[button, 'border hover:bg-secondary']}
+										disabled={busy || !data.canWrite}
+									>
+										Take away
+									</button>
+								</form>
+							{:else}
+								{@const r = revoked.get(a.key)}
+								{#if r}
+									<span class="text-sm text-muted-foreground">
+										Taken away {day(r.revoked_at)}{#if r.revoked_by}
+											by {r.revoked_by}{/if}
+									</span>
+								{/if}
+								<form method="POST" action="?/award" use:enhance={submit}>
+									<input type="hidden" name="driver" value={d.guid} />
+									<input type="hidden" name="key" value={a.key} />
+									<button
+										class={[button, 'bg-primary text-primary-foreground hover:bg-primary/90']}
+										disabled={busy || !data.canWrite}
+									>
+										Award
+									</button>
+								</form>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</div>
+		{/if}
+	</section>
+
+	<section aria-labelledby="recent">
+		<SectionTitle id="recent" title="Recently awarded by hand" />
+		{#if data.recent.length}
+			<ul class="divide-y rounded-lg border bg-card text-sm">
+				{#each data.recent as r (r.driver_guid + r.achievement_key)}
+					<li class="flex flex-wrap justify-between gap-x-4 gap-y-1 px-4 py-2.5">
+						<span>
+							<a
+								class="font-semibold hover:underline"
+								href={adminAwardHref({ driver: r.driver_guid })}
+							>
+								{r.driver_name}
+							</a>
+							· {names.get(r.achievement_key) ?? r.achievement_key}
+						</span>
+						<span class="text-muted-foreground">
+							{day(r.unlocked_at)}{#if r.awarded_by}
+								· by {r.awarded_by}{/if}
+						</span>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="text-muted-foreground">No achievements have been awarded by hand yet.</p>
+		{/if}
+	</section>
+</div>

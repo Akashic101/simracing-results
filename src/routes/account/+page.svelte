@@ -70,7 +70,12 @@
 			the site knows which results are yours.
 		</p>
 		<form method="POST" action={resolve('/auth/discord')} class="mt-8">
-			<input type="hidden" name="next" value={resolve('/account')} />
+			<!-- /auth/discord only follows same-site paths (safeNext). -->
+			<input
+				type="hidden"
+				name="next"
+				value={page.url.searchParams.get('next') ?? resolve('/account')}
+			/>
 			<button class={[button, 'bg-[#5865F2] text-white hover:bg-[#4752c4]']}>
 				Sign in with Discord
 			</button>
