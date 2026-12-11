@@ -4,16 +4,22 @@
 	import GlobeIcon from '@lucide/svelte/icons/globe';
 	import TimerIcon from '@lucide/svelte/icons/timer';
 	import TrophyIcon from '@lucide/svelte/icons/trophy';
+	import Flag from '#lib/components/Flag.svelte';
+	import LiveServers from '#lib/components/LiveServers.svelte';
 	import LocalTime from '#lib/components/LocalTime.svelte';
+	import YourCorner from '#lib/components/YourCorner.svelte';
 	import SectionTitle from '#lib/components/SectionTitle.svelte';
-	import { day, number } from '#lib/format.ts';
+	import { getCarNames } from '#lib/cars.ts';
+	import { day, lapTime, number } from '#lib/format.ts';
 	import {
 		championshipHref,
 		driverHref,
 		eventsHref,
+		carHref,
 		resultsHref,
 		sessionHref,
 		supportHref,
+		trackHref,
 		wrappedHref
 	} from '#lib/links.ts';
 	import { site } from '#lib/site.ts';
@@ -26,6 +32,17 @@
 	const trackNames = getTrackNames();
 	const tracks = $derived(trackNames());
 	const s = $derived(data.stats);
+	const getCars = getCarNames();
+	const carNames = $derived(getCars());
+	const carName = (model: string | null) => (model && carNames.get(model)) || model || '';
+
+	/** "+0.561 s" */
+	const gapLabel = (ms: number) => `${(ms / 1000).toFixed(3)} s`;
+	const names = (list: { name: string }[], max = 3) =>
+		list
+			.slice(0, max)
+			.map((d) => d.name)
+			.join(', ') + (list.length > max ? ` and ${list.length - max} more` : '');
 
 	// Respect "reduce motion": show the poster frame instead of the looping video.
 	let reduceMotion = $state(false);
@@ -73,6 +90,21 @@
 			topWeekday && { v: number(topWeekday.races), l: `races on a ${topWeekday.day} night` }
 		].filter((x) => !!x)
 	);
+
+	const joinSteps = [
+		{
+			title: 'Join our Discord',
+			text: 'Race announcements, sign-ups, server info and the people you race with.'
+		},
+		{
+			title: 'Get Assetto Corsa and Content Manager',
+			text: 'Content Manager shows our servers and downloads any car or track you are missing when you join.'
+		},
+		{
+			title: 'Pick a race and join the server',
+			text: 'Weekly nights need no sign-up: find the server in Content Manager and join. Championships open sign-ups on Discord.'
+		}
+	];
 
 	const leagues = $derived([
 		...data.series.map((x) => ({
@@ -220,6 +252,9 @@
 </section>
 
 <div class="mx-auto max-w-7xl space-y-20 px-4 py-16 sm:px-8">
+	<YourCorner />
+	<LiveServers />
+
 	{#if leagues.length}
 		<section aria-labelledby="race-with-us">
 			<SectionTitle
@@ -305,6 +340,175 @@
 			</section>
 		{/if}
 	</div>
+
+	{#if data.records.length || data.unlocks.length || data.newFaces.total}
+		<div class="grid gap-14 lg:grid-cols-3">
+			{#if data.records.length}
+				<section aria-labelledby="records">
+					<SectionTitle id="records" title="Fresh lap records" />
+					<ul class="divide-y rounded-lg border bg-card">
+						{#each data.records as r (r.track_name + r.track_config + r.car_model)}
+							<li class="px-4 py-3">
+								<p class="flex items-baseline justify-between gap-3">
+									<a
+										class="truncate font-semibold hover:text-primary"
+										href={trackHref(r.track_name, { layout: r.track_config || null })}
+									>
+										{tracks.label(r.track_name, r.track_config)}
+									</a>
+									<a
+										class="shrink-0 font-bold text-primary num hover:underline"
+										href={sessionHref(r.server_slug, r.file_name)}
+									>
+										{lapTime(r.lap_time_ms)}
+									</a>
+								</p>
+								<p class="truncate text-sm text-muted-foreground">
+									{#if r.driver_guid}<a
+											class="text-foreground hover:text-primary"
+											href={driverHref(r.driver_guid)}
+										>
+											{r.driver_name}
+										</a>{:else}{r.driver_name}{/if}
+									·
+									<a class="hover:text-primary" href={carHref(r.car_model ?? '')}>
+										{carName(r.car_model)}
+									</a>
+								</p>
+								<p class="text-xs text-muted-foreground">
+									{[
+										day(r.date),
+										r.runner_up_ms &&
+											`${gapLabel(r.runner_up_ms - r.lap_time_ms)} ahead of ${r.runner_up_name}`,
+										`${r.drivers} drivers`
+									]
+										.filter(Boolean)
+										.join(' · ')}
+								</p>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+
+			{#if data.unlocks.length}
+				<section aria-labelledby="unlocks">
+					<SectionTitle id="unlocks" title="Recent achievements" />
+					<ul class="divide-y rounded-lg border bg-card">
+						{#each data.unlocks as u (u.key)}
+							<li class="flex gap-3 px-4 py-3">
+								{#if u.icon}
+									<img
+										src={u.icon}
+										alt=""
+										width="40"
+										height="40"
+										class="size-10 shrink-0 rounded"
+									/>
+								{:else}
+									<span class="size-10 shrink-0 rounded bg-secondary" aria-hidden="true"></span>
+								{/if}
+								<div class="min-w-0">
+									<p class="font-semibold">{u.name}</p>
+									<p class="text-sm text-muted-foreground">
+										{#if u.drivers.length === 1}
+											<a
+												class="text-foreground hover:text-primary"
+												href={driverHref(u.drivers[0].guid)}
+											>
+												{u.drivers[0].name}
+											</a>
+										{:else}
+											{names(u.drivers)}
+										{/if}
+										· {day(u.at)}
+									</p>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+
+			{#if data.newFaces.total}
+				<section aria-labelledby="new-faces">
+					<SectionTitle id="new-faces" title="New faces" />
+					<div class="rounded-lg border bg-card p-5">
+						<p>
+							Welcome to the <strong class="num">{data.newFaces.total}</strong>
+							{data.newFaces.total === 1 ? 'driver' : 'drivers'} who raced with us for the first time
+							this month!
+						</p>
+						<ul class="mt-4 flex flex-wrap gap-2">
+							{#each data.newFaces.drivers as d (d.guid)}
+								<li>
+									<a
+										href={driverHref(d.guid)}
+										class="inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-sm font-semibold hover:border-primary"
+									>
+										<Flag code={d.nation} class="h-3 w-4 rounded-[2px]" />{d.name}
+									</a>
+								</li>
+							{/each}
+						</ul>
+						{#if data.newFaces.total > data.newFaces.drivers.length}
+							<p class="mt-3 text-sm text-muted-foreground">
+								…and {data.newFaces.total - data.newFaces.drivers.length} more.
+							</p>
+						{/if}
+					</div>
+				</section>
+			{/if}
+		</div>
+	{/if}
+
+	<section
+		aria-labelledby="join"
+		class="grid gap-10 rounded-lg border border-primary/40 bg-card p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
+	>
+		<div>
+			<p class="eyebrow text-primary">Join the grid</p>
+			<h2 id="join" class="mt-3 display text-3xl sm:text-4xl">Race with us this week</h2>
+			{#if data.discord}
+				<p class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+					<span>
+						<strong class="display text-2xl num">{number(data.discord.members)}</strong>
+						<span class="text-muted-foreground">members on Discord</span>
+					</span>
+					<span class="flex items-center gap-2">
+						<span class="size-2.5 rounded-full bg-primary" aria-hidden="true"></span><strong
+							class="display text-2xl num"
+						>
+							{number(data.discord.online)}
+						</strong>
+						<span class="text-muted-foreground">online now</span>
+					</span>
+				</p>
+			{/if}
+			<a
+				href={site.discordInvite}
+				rel="external noopener"
+				class="mt-6 inline-flex min-h-12 items-center gap-2.5 rounded-md bg-[#5865F2] px-6 font-bold text-white hover:bg-[#4752c4]"
+			>
+				Join our Discord <ArrowRightIcon class="size-4" />
+			</a>
+		</div>
+		<ol class="grid gap-4">
+			{#each joinSteps as step, i (step.title)}
+				<li class="flex gap-4">
+					<span
+						class="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-bold text-primary-foreground"
+					>
+						{i + 1}
+					</span>
+					<div>
+						<p class="font-bold">{step.title}</p>
+						<p class="text-sm text-muted-foreground">{step.text}</p>
+					</div>
+				</li>
+			{/each}
+		</ol>
+	</section>
 
 	<section
 		aria-labelledby="support"

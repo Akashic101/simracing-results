@@ -1906,6 +1906,24 @@ export type Database = {
 				ComputedFields: never;
 				Relationships: [];
 			};
+			lap_record_holders: {
+				Row: {
+					car_model: string | null;
+					date: string;
+					driver_guid: string | null;
+					driver_name: string | null;
+					drivers: number | null;
+					file_name: string;
+					lap_time_ms: number;
+					runner_up_ms: number | null;
+					runner_up_name: string | null;
+					server_slug: string;
+					track_config: string;
+					track_name: string;
+				};
+				ComputedFields: never;
+				Relationships: [];
+			};
 			lap_records: {
 				Row: {
 					car_model: string | null;
