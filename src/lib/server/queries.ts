@@ -14,7 +14,7 @@ export async function servers() {
 	return must(
 		await supabase
 			.from('servers')
-			.select('id, slug, name, base_url, remote_title, last_scraped_at, last_scrape_error')
+			.select('id, slug, name, base_url, remote_title, last_scraped_at, last_scrape_error, listed')
 			.order('sort_order')
 	);
 }

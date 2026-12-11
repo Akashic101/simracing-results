@@ -193,7 +193,7 @@
 			class="group mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 sm:px-8"
 		>
 			<span class="display text-xl">Wrapped {WRAPPED_YEAR} is here</span>
-			<span class="font-semibold">Your year on our servers, in cards. Only you can see it.</span>
+			<span class="font-semibold">Your year in our community as a recap just for you.</span>
 			<ArrowRightIcon class="ml-auto size-5 transition-transform group-hover:translate-x-1" />
 		</a>
 	</aside>

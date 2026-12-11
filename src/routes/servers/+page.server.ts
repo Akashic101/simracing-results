@@ -3,7 +3,8 @@ import { supabase } from '#lib/server/supabase.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
-	const list = await servers();
+	// Only the community's own servers (servers.listed); results of the others are still imported.
+	const list = (await servers()).filter((s) => s.listed);
 	const counts = await Promise.all(
 		list.map(async (s) => {
 			const [all, latest] = await Promise.all([

@@ -1516,6 +1516,7 @@ export type Database = {
 					id: number;
 					last_scrape_error: string | null;
 					last_scraped_at: string | null;
+					listed: boolean;
 					name: string;
 					remote_title: string | null;
 					slug: string;
@@ -1529,6 +1530,7 @@ export type Database = {
 					id?: number;
 					last_scrape_error?: string | null;
 					last_scraped_at?: string | null;
+					listed?: boolean;
 					name: string;
 					remote_title?: string | null;
 					slug: string;
@@ -1541,6 +1543,7 @@ export type Database = {
 					id?: number;
 					last_scrape_error?: string | null;
 					last_scraped_at?: string | null;
+					listed?: boolean;
 					name?: string;
 					remote_title?: string | null;
 					slug?: string;

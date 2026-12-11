@@ -45,6 +45,7 @@ async function read(): Promise<LiveServer[]> {
 		.from('servers')
 		.select('slug, name, base_url')
 		.eq('enabled', true)
+		.eq('listed', true)
 		.order('sort_order');
 	if (!list) return [];
 	const states = await Promise.all(

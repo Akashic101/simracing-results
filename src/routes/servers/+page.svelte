@@ -2,7 +2,9 @@
 	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
+	import ServerIcon from '@lucide/svelte/icons/server';
 	import PageHeader from '#lib/components/PageHeader.svelte';
+	import { site } from '#lib/site.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import { dateTime, number } from '#lib/format.ts';
@@ -15,6 +17,27 @@
 <svelte:head><title>Servers · Syndicate Motorsport</title></svelte:head>
 
 <PageHeader title="Servers" description="Result pages that are imported every hour." />
+
+<aside
+	aria-labelledby="rent"
+	class="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg border border-primary/40 bg-card p-5"
+>
+	<ServerIcon class="size-6 shrink-0 text-primary" aria-hidden="true" />
+	<div class="min-w-0 flex-1">
+		<h2 id="rent" class="font-bold">Need a server of your own?</h2>
+		<p class="text-sm text-muted-foreground">
+			Want to rent a server for Assetto Corsa or Le Mans Ultimate? Reach out to
+			<strong class="text-foreground">PirateLaserBeam</strong> on Discord.
+		</p>
+	</div>
+	<a
+		href={site.discordInvite}
+		rel="external noopener"
+		class="inline-flex min-h-10 items-center rounded-md border px-4 text-sm font-bold hover:bg-secondary"
+	>
+		Open Discord
+	</a>
+</aside>
 
 <div class="grid gap-4 md:grid-cols-2">
 	{#each data.servers as s (s.slug)}
