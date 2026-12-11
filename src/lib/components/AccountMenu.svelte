@@ -3,7 +3,8 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { accountHref, driverHref } from '#lib/links.ts';
+	import { accountHref, driverHref, wrappedHref } from '#lib/links.ts';
+	import { WRAPPED_YEAR } from '#lib/wrapped.ts';
 	import type { SessionInfo } from '#lib/session.ts';
 
 	// Pages are cached as the same page for everyone, so who is signed in is asked for here.
@@ -79,6 +80,14 @@
 							class="flex min-h-10 items-center rounded-md px-3 font-semibold hover:bg-secondary"
 						>
 							My profile
+						</a>
+					</li>
+					<li>
+						<a
+							href={wrappedHref()}
+							class="flex min-h-10 items-center rounded-md px-3 font-semibold hover:bg-secondary"
+						>
+							Your Wrapped {WRAPPED_YEAR}
 						</a>
 					</li>
 				{/if}

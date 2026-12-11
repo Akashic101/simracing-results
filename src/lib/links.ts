@@ -70,3 +70,21 @@ export function compareHref(a?: string | null, b?: string | null): ResolvedPathn
 export function accountHref(params: Params = {}): ResolvedPathname {
 	return resolve(`/account${query(params)}` as `/account?${string}`);
 }
+
+/** The visitor's own Wrapped (sign-in decides whose). */
+export function wrappedHref(): ResolvedPathname {
+	return resolve('/wrapped');
+}
+
+/** A driver's Wrapped, public only when they share it. */
+export function driverWrappedHref(guid: string): ResolvedPathname {
+	return resolve('/drivers/[guid]/wrapped', { guid });
+}
+
+/** One card of a shared Wrapped, served by the site; `v` busts caches after a regeneration. */
+export function driverWrappedFileHref(guid: string, file: string, v?: string): ResolvedPathname {
+	return resolve(
+		`/drivers/[guid]/wrapped/[file]${query({ v })}` as `/drivers/[guid]/wrapped/[file]?${string}`,
+		{ guid, file }
+	);
+}

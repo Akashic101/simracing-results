@@ -15,11 +15,13 @@
 	} from '#lib/ratings.ts';
 	import { day, lapTime, number } from '#lib/format.ts';
 	import { nation } from '#lib/nations.ts';
+	import { WRAPPED_YEAR } from '#lib/wrapped.ts';
 	import {
 		carHref,
 		championshipHref,
 		compareHref,
 		driversHref,
+		driverWrappedHref,
 		sessionHref,
 		trackHref
 	} from '#lib/links.ts';
@@ -143,6 +145,14 @@
 			>
 				Compare with another driver
 			</a>
+			{#if data.wrappedShared}
+				<a
+					href={driverWrappedHref(data.guid)}
+					class="inline-flex min-h-11 items-center rounded-md border border-primary px-5 font-bold text-primary hover:bg-primary/10"
+				>
+					Wrapped {WRAPPED_YEAR}
+				</a>
+			{/if}
 			<button
 				type="button"
 				onclick={copyLink}

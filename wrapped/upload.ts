@@ -6,7 +6,8 @@
  *
  * Layout in the bucket (default "wrapped"):
  *   <year>/index.json                 every driver: guid, name, discordId, version, files
- *   <year>/<steam guid>/manifest.json one driver
+ *   <year>/<steam guid>/manifest.json one driver, without the Discord id: anyone can read it
+ *                                     once the driver shares their Wrapped
  *   <year>/<steam guid>/01-intro.webp …, share.webp
  *
  * Re-running replaces files in place (same paths). A driver whose images did not change is
@@ -52,7 +53,6 @@ type Manifest = {
 	year: number;
 	guid: string;
 	name: string;
-	discordId: string | null;
 	version: string;
 	generatedAt: string;
 	files: FileEntry[];
@@ -110,7 +110,7 @@ async function listNames(prefix: string): Promise<string[]> {
 async function uploadDriver(
 	guid: string,
 	discordId: string | null
-): Promise<Manifest & { changed: boolean }> {
+): Promise<Manifest & { discordId: string | null; changed: boolean }> {
 	const dir = join(root, guid);
 	const stats = JSON.parse(readFileSync(join(dir, 'stats.json'), 'utf8')) as {
 		racing: { name: string };
@@ -134,7 +134,6 @@ async function uploadDriver(
 		year: Number(year),
 		guid,
 		name: stats.racing.name,
-		discordId,
 		version,
 		generatedAt: new Date().toISOString(),
 		files: images.map((i) => ({
@@ -146,9 +145,20 @@ async function uploadDriver(
 	};
 
 	const before = dry && !key ? null : await remoteManifest(guid);
-	const same =
-		before?.version === version && before.discordId === discordId && before.name === manifest.name;
-	if (same) return { ...before, changed: false };
+	const manifestFile = () =>
+		put(
+			`${year}/${guid}/manifest.json`,
+			Buffer.from(JSON.stringify(manifest, null, 2)),
+			'application/json'
+		);
+	if (before?.version === version && before.name === manifest.name) {
+		// Manifests from before the Discord id moved to index.json only: rewrite them once.
+		if ('discordId' in before) {
+			await manifestFile();
+			return { ...manifest, discordId, changed: true };
+		}
+		return { ...before, discordId, changed: false };
+	}
 
 	for (const i of images) await put(`${year}/${guid}/${i.name}`, i.data, 'image/webp');
 	// Slides that no longer exist (e.g. Discord slides after unlinking).
@@ -158,12 +168,8 @@ async function uploadDriver(
 			before.files.filter((f) => !keep.has(f.name)).map((f) => `${year}/${guid}/${f.name}`)
 		);
 	}
-	await put(
-		`${year}/${guid}/manifest.json`,
-		Buffer.from(JSON.stringify(manifest, null, 2)),
-		'application/json'
-	);
-	return { ...manifest, changed: true };
+	await manifestFile();
+	return { ...manifest, discordId, changed: true };
 }
 
 async function pool<T, R>(items: T[], size: number, fn: (item: T) => Promise<R>): Promise<R[]> {

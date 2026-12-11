@@ -13,9 +13,11 @@
 		eventsHref,
 		resultsHref,
 		sessionHref,
-		supportHref
+		supportHref,
+		wrappedHref
 	} from '#lib/links.ts';
 	import { site } from '#lib/site.ts';
+	import { WRAPPED_YEAR, wrappedBannerOn } from '#lib/wrapped.ts';
 	import { weekdayName } from '#lib/calendar.ts';
 	import { getTrackNames } from '#lib/tracks.ts';
 	import type { PageProps } from './$types';
@@ -151,6 +153,19 @@
 		</div>
 	</div>
 </section>
+
+{#if wrappedBannerOn()}
+	<aside aria-label="Wrapped {WRAPPED_YEAR}" class="border-t bg-primary text-primary-foreground">
+		<a
+			href={wrappedHref()}
+			class="group mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 sm:px-8"
+		>
+			<span class="display text-xl">Wrapped {WRAPPED_YEAR} is here</span>
+			<span class="font-semibold">Your year on our servers, in cards. Only you can see it.</span>
+			<ArrowRightIcon class="ml-auto size-5 transition-transform group-hover:translate-x-1" />
+		</a>
+	</aside>
+{/if}
 
 <!-- Community numbers and the next races -->
 <section aria-label="Community and next races" class="border-y bg-card">

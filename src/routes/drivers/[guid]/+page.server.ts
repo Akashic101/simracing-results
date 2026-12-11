@@ -10,7 +10,7 @@ export const load: PageServerLoad = async ({ params, setHeaders }) => {
 		supabase.from('driver_stats').select('*').eq('guid', params.guid).maybeSingle(),
 		supabase
 			.from('driver_settings')
-			.select('display_name, nation, profile_public, pinned_achievements')
+			.select('display_name, nation, profile_public, pinned_achievements, wrapped_shared')
 			.eq('steam_guid', params.guid)
 			.maybeSingle()
 	]);
@@ -105,6 +105,7 @@ export const load: PageServerLoad = async ({ params, setHeaders }) => {
 		championships,
 		rating: must(rating),
 		achievements: tiles,
-		showcase: showcase(tiles, settings.data?.pinned_achievements ?? [])
+		showcase: showcase(tiles, settings.data?.pinned_achievements ?? []),
+		wrappedShared: settings.data?.wrapped_shared ?? false
 	};
 };
