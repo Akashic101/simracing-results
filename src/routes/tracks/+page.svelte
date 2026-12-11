@@ -172,7 +172,7 @@
 	const drivenCount = $derived(data.tracks.filter((t) => t.sessions > 0).length);
 </script>
 
-<svelte:head><title>Tracks · Race Results</title></svelte:head>
+<svelte:head><title>Tracks · Syndicate Motorsport</title></svelte:head>
 
 <PageHeader
 	title="Tracks"

@@ -1,27 +1,29 @@
-import { must } from '#lib/server/queries.ts';
+import { fetchAll } from '#lib/server/queries.ts';
 import { supabase } from '#lib/server/supabase.ts';
 import type { PageServerLoad } from './$types';
 
-const PAGE_SIZE = 50;
-const SORTS = ['sessions', 'races', 'wins', 'podiums', 'laps', 'last_seen'] as const;
-type Sort = (typeof SORTS)[number];
+// The whole list (a few hundred drivers) is sent at once: search and the letter bar work in
+// the browser without a round trip.
+export const load: PageServerLoad = async ({ url, setHeaders }) => {
+	const drivers = await fetchAll((from, to) =>
+		supabase
+			.from('driver_stats')
+			.select('guid, name, nation, races, sessions, first_seen, last_seen')
+			.order('name')
+			.order('guid')
+			.range(from, to)
+	);
+	const newThisYear = drivers.filter(
+		(d) => d.first_seen && new Date(d.first_seen).getUTCFullYear() === new Date().getUTCFullYear()
+	).length;
 
-export const load: PageServerLoad = async ({ url }) => {
-	const q = (url.searchParams.get('q') ?? '').trim();
-	const sortParam = url.searchParams.get('sort') as Sort | null;
-	const sort: Sort = sortParam && SORTS.includes(sortParam) ? sortParam : 'sessions';
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
-
-	let query = supabase
-		.from('driver_stats')
-		.select('guid, name, nation, sessions, races, wins, podiums, poles, laps, last_seen', {
-			count: 'exact'
-		})
-		.order(sort, { ascending: false })
-		.order('name')
-		.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-	if (q) query = query.ilike('name', `%${q.replace(/[%_]/g, '\\$&')}%`);
-
-	const res = await query;
-	return { drivers: must(res), total: res.count ?? 0, page, pageSize: PAGE_SIZE, q, sort };
+	setHeaders({ 'cache-control': 'public, max-age=300' });
+	return {
+		drivers,
+		nations: new Set(drivers.map((d) => d.nation).filter(Boolean)).size,
+		newThisYear,
+		q: url.searchParams.get('q') ?? '',
+		letter: url.searchParams.get('letter') ?? '',
+		all: url.searchParams.get('all') === '1'
+	};
 };

@@ -6,13 +6,13 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import { dateTime, number } from '#lib/format.ts';
-	import { sessionsHref } from '#lib/links.ts';
+	import { resultsHref } from '#lib/links.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>Servers · Race Results</title></svelte:head>
+<svelte:head><title>Servers · Syndicate Motorsport</title></svelte:head>
 
 <PageHeader title="Servers" description="Result pages that are imported every hour." />
 
@@ -60,7 +60,7 @@
 				{/if}
 			</Card.Content>
 			<Card.Footer class="border-t pt-3 pb-3">
-				<Button variant="ghost" size="sm" href={sessionsHref({ server: s.slug })} class="-ml-2">
+				<Button variant="ghost" size="sm" href={resultsHref({ server: s.slug })} class="-ml-2">
 					Browse sessions<ArrowRightIcon />
 				</Button>
 			</Card.Footer>

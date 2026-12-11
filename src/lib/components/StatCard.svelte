@@ -7,7 +7,7 @@
 <Card.Root size="sm" class="gap-1">
 	<Card.Content>
 		<div class="text-xs font-medium text-muted-foreground">{label}</div>
-		<div class="mt-1 text-2xl font-semibold tracking-tight num">{value}</div>
+		<div class="mt-1.5 display text-2xl num">{value}</div>
 		{#if hint}<div class="mt-0.5 text-xs text-muted-foreground">{hint}</div>{/if}
 	</Card.Content>
 </Card.Root>

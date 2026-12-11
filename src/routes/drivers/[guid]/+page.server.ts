@@ -1,64 +1,111 @@
 import { error } from '@sveltejs/kit';
-import { must } from '#lib/server/queries.ts';
+import { driverBestLaps, driverRaces, must } from '#lib/server/queries.ts';
 import { supabase } from '#lib/server/supabase.ts';
+import { achievementTiles, showcase } from '#lib/achievements.ts';
+import { careerSummary, seasons, topCounts } from '#lib/career.ts';
 import type { PageServerLoad } from './$types';
 
-const RECENT_TEAM_MS = 30 * 24 * 3600 * 1000;
-
-export const load: PageServerLoad = async ({ params }) => {
-	const [stats, sessions, records, servers, teams] = await Promise.all([
+export const load: PageServerLoad = async ({ params, setHeaders }) => {
+	const [stats, settings] = await Promise.all([
 		supabase.from('driver_stats').select('*').eq('guid', params.guid).maybeSingle(),
 		supabase
-			.from('sessions')
-			.select(
-				'id, file_name, type, variant, date, track_name, track_config, event_name, driver_count, server:servers!inner(slug, name), results!inner(position, car_model, best_lap_ms, num_laps, disqualified), session_cars(driver_team)'
-			)
-			.eq('results.driver_guid', params.guid)
-			.eq('session_cars.driver_guid', params.guid)
-			.order('date', { ascending: false })
-			.limit(100),
-		supabase
-			.from('lap_records')
-			.select('track_name, track_config, car_model, lap_time_ms, session_id, server_id, date')
-			.eq('driver_guid', params.guid)
-			.order('date', { ascending: false }),
-		supabase.from('servers').select('id, name'),
-		supabase
-			.from('driver_team_history')
-			.select('team_key, team, sessions, races, first_date, last_date')
-			.eq('driver_guid', params.guid)
-			.order('last_date', { ascending: false })
+			.from('driver_settings')
+			.select('display_name, nation, profile_public, pinned_achievements, wrapped_shared')
+			.eq('steam_guid', params.guid)
+			.maybeSingle()
 	]);
-
 	const driver = must(stats);
 	if (!driver) error(404, 'Driver not found');
 
-	// Personal best per track + car over all servers.
-	const best = new Map<string, NonNullable<ReturnType<typeof must<typeof records>>>[number]>();
-	for (const r of must(records)) {
-		const k = `${r.track_name}|${r.track_config}|${r.car_model}`;
-		const cur = best.get(k);
-		if (!cur || (r.lap_time_ms ?? Infinity) < (cur.lap_time_ms ?? Infinity)) best.set(k, r);
+	const name = settings.data?.display_name ?? driver.name ?? 'Unknown driver';
+	const nation = settings.data?.nation ?? driver.nation;
+	setHeaders({ 'cache-control': 'public, max-age=120' });
+
+	// Public by default; a driver can hide their profile in the hub. Their results stay in the
+	// race results, but there is no page that collects them.
+	if (settings.data?.profile_public === false) {
+		return { private: true as const, guid: params.guid, name };
 	}
 
-	// Teams raced for within 30 days of the driver's last session: drivers can be in two
-	// teams at once (different series), and a team from long ago is not "current".
-	const teamHistory = must(teams);
-	const lastSeen = driver.last_seen ? new Date(driver.last_seen).getTime() : 0;
-	const recentTeams = teamHistory.filter(
-		(t) => t.last_date && lastSeen - new Date(t.last_date).getTime() <= RECENT_TEAM_MS
+	const [races, bests, servers, standings, achievements, unlocks, shares, rating] =
+		await Promise.all([
+			driverRaces(params.guid),
+			driverBestLaps(params.guid),
+			supabase.from('servers').select('id, name'),
+			supabase
+				.from('championship_standings')
+				.select('championship_id, team_name, standing, points, wins, starts')
+				.eq('driver_guid', params.guid),
+			supabase
+				.from('achievements')
+				.select('key, name, description, level, hidden, icon_url, sort_order'),
+			supabase
+				.from('driver_achievements')
+				.select('achievement_key, unlocked_at')
+				.eq('driver_guid', params.guid),
+			supabase.from('achievement_stats').select('key, share'),
+			// ELO and safety rating come from the old project (hourly copy); not every driver has one.
+			supabase
+				.from('driver_rating_stats')
+				.select(
+					'elo, start_elo, peak_elo, rank, percentile_rank, rated_drivers, license, safety_rating'
+				)
+				.eq('driver_guid', params.guid)
+				.maybeSingle()
+		]);
+
+	const tiles = achievementTiles(
+		must(achievements) ?? [],
+		must(unlocks) ?? [],
+		new Map(
+			(must(shares) ?? []).flatMap((x) => (x.key && x.share != null ? [[x.key, x.share]] : []))
+		)
 	);
 
-	const serverNames = new Map(must(servers).map((s) => [s.id, s.name]));
+	// Championship names for the standings rows (empty until championships are imported).
+	const standingRows = standings.data ?? [];
+	const champs = standingRows.length
+		? ((
+				await supabase
+					.from('championships')
+					.select('id, slug, name, season, start_date, status')
+					.in(
+						'id',
+						standingRows.map((s) => s.championship_id)
+					)
+			).data ?? [])
+		: [];
+	const championships = champs
+		.map((c) => ({ ...c, ...standingRows.find((s) => s.championship_id === c.id)! }))
+		.sort((a, b) => (b.start_date ?? '').localeCompare(a.start_date ?? ''));
+
+	const serverNames = new Map((must(servers) ?? []).map((s) => [s.id, s.name]));
 	return {
+		private: false as const,
+		guid: params.guid,
+		name,
+		nation,
 		driver,
 		serverNames: (driver.server_ids ?? []).map((id) => serverNames.get(id)).filter(Boolean),
-		sessions: must(sessions).map(({ session_cars, ...s }) => ({
-			...s,
-			team: session_cars.map((c) => c.driver_team?.trim()).find(Boolean) ?? null
-		})),
-		teamHistory,
-		recentTeams,
-		personalBests: [...best.values()].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+		career: careerSummary(races),
+		seasons: seasons(races),
+		recent: races.slice(0, 100),
+		bests: bests.slice(0, 100),
+		bestCount: bests.length,
+		favouriteTracks: topCounts(
+			races.map((r) => `${r.track}|${r.config}`),
+			5
+		),
+		favouriteCars: topCounts(
+			races.map((r) => r.car).filter((c): c is string => !!c),
+			5
+		),
+		layouts: new Set(races.map((r) => `${r.track}|${r.config}`)).size,
+		cars: new Set(races.map((r) => r.car).filter(Boolean)).size,
+		championships,
+		rating: must(rating),
+		achievements: tiles,
+		showcase: showcase(tiles, settings.data?.pinned_achievements ?? []),
+		wrappedShared: settings.data?.wrapped_shared ?? false
 	};
 };

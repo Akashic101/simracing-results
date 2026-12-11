@@ -1,0 +1,38 @@
+import { must } from '#lib/server/queries.ts';
+import { supabase } from '#lib/server/supabase.ts';
+import type { PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ setHeaders }) => {
+	const [series, upcoming, championships, servers] = await Promise.all([
+		supabase
+			.from('race_series')
+			.select('id, slug, name, description, weekday, start_time, time_zone, server:servers(name)')
+			.eq('active', true)
+			.order('weekday')
+			.order('sort_order'),
+		supabase
+			.from('upcoming_events')
+			.select(
+				'id, title, name, description, starts_at, url, series_slug, series_name, track_name, track_config'
+			)
+			.order('starts_at')
+			.limit(20),
+		supabase
+			.from('championships')
+			.select(
+				'id, slug, name, season, description, status, start_date, end_date, round_count, sign_up_url, info_url, image_url'
+			)
+			.order('start_date', { ascending: false, nullsFirst: true }),
+		supabase.from('servers').select('slug, name, base_url, remote_title').order('sort_order')
+	]);
+
+	const all = championships.data ?? [];
+	setHeaders({ 'cache-control': 'public, max-age=120' });
+	return {
+		series: series.data ?? [],
+		upcoming: upcoming.data ?? [],
+		current: all.filter((c) => c.status !== 'finished').reverse(),
+		archive: all.filter((c) => c.status === 'finished'),
+		servers: must(servers)
+	};
+};

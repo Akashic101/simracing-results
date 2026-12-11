@@ -61,7 +61,7 @@
 	);
 </script>
 
-<svelte:head><title>{name} · Cars · Race Results</title></svelte:head>
+<svelte:head><title>{name} · Cars · Syndicate Motorsport</title></svelte:head>
 
 <PageHeader
 	back={{ href: carsHref(), label: 'Cars' }}
