@@ -30,6 +30,13 @@ jobs:
         env:
           # Supabase "Session pooler" connection string (GitHub runners have no IPv6).
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Sync championships from Server Manager
+        if: ${{ !cancelled() }}
+        # After the scrape, so new race sessions exist to link to. Finished championships
+        # are only downloaded again when Server Manager's list shows a change.
+        run: npm run sync:championships -- ${{ inputs.full && '--full' || '' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - name: Mirror ratings and achievements from the old project (read only)
         if: ${{ !cancelled() }}
         run: |

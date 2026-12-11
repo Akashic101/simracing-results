@@ -6,6 +6,7 @@
 	import { accountHref, driverHref, wrappedHref } from '#lib/links.ts';
 	import { WRAPPED_YEAR } from '#lib/wrapped.ts';
 	import type { SessionInfo } from '#lib/session.ts';
+	import { clientSession } from '#lib/session-client.ts';
 
 	// Pages are cached as the same page for everyone, so who is signed in is asked for here.
 	let info = $state<SessionInfo | null>(null);
@@ -13,10 +14,7 @@
 	let root = $state<HTMLElement>();
 
 	onMount(() => {
-		void fetch(resolve('/auth/session'), { cache: 'no-store' })
-			.then((r) => (r.ok ? (r.json() as Promise<SessionInfo>) : { signedIn: false as const }))
-			.catch(() => ({ signedIn: false as const }))
-			.then((v) => (info = v));
+		void clientSession().then((v) => (info = v));
 	});
 
 	afterNavigate(() => (open = false));

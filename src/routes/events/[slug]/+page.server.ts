@@ -3,68 +3,128 @@ import { fetchAll, must } from '#lib/server/queries.ts';
 import { supabase } from '#lib/server/supabase.ts';
 import type { PageServerLoad } from './$types';
 
+/** A session of a round, as the sync stores it (championship_rounds.sessions). */
+type RoundSession = {
+	key: string;
+	type: string;
+	label: string;
+	file: string | null;
+	completed_at: string | null;
+	scores: boolean;
+};
+
 export const load: PageServerLoad = async ({ params, setHeaders }) => {
 	const championship = must(
 		await supabase.from('championships').select('*').eq('slug', params.slug).maybeSingle()
 	);
 	if (!championship) error(404, 'Championship not found');
+	const id = championship.id;
 
-	const [standings, teams, results] = await Promise.all([
+	const [classes, rounds, standings, teams, podiums] = await Promise.all([
+		supabase.from('championship_classes').select('*').eq('championship_id', id).order('sort_order'),
 		supabase
-			.from('championship_standings')
+			.from('championship_rounds')
 			.select('*')
-			.eq('championship_id', championship.id)
-			.order('standing'),
-		supabase
-			.from('championship_team_standings')
-			.select('*')
-			.eq('championship_id', championship.id)
-			.order('standing'),
+			.eq('championship_id', id)
+			.order('round_number'),
 		fetchAll((from, to) =>
 			supabase
-				.from('championship_race_results')
+				.from('championship_standings')
 				.select(
-					'round_number, race_in_round, round_name, session_id, date, track_name, track_config, driver_guid, driver_name, position, classified'
+					'class_id, driver_guid, driver_name, team_name, standing, points, round_points, dropped_rounds, penalty, starts, wins, podiums, best_finish'
 				)
-				.eq('championship_id', championship.id)
-				.order('session_id')
+				.eq('championship_id', id)
+				.order('standing')
+				.range(from, to)
+		),
+		supabase
+			.from('championship_team_standings')
+			.select('class_id, team_name, standing, points, penalty, drivers, wins, podiums')
+			.eq('championship_id', id)
+			.order('standing'),
+		// The top three of every scoring session, with the session to link to.
+		fetchAll((from, to) =>
+			supabase
+				.from('championship_results')
+				.select(
+					'round_number, session_key, class_id, driver_guid, driver_name, position, classified, fastest_lap, points, session:sessions(file_name, server:servers(slug))'
+				)
+				.eq('championship_id', id)
+				.lte('position', 3)
+				.order('round_number')
 				.order('position')
 				.range(from, to)
 		)
 	]);
 
-	// One entry per round: track, date and the winner of each race in it.
-	const rounds = new Map<
-		number,
-		{
-			number: number;
-			name: string;
-			date: string;
-			track: string;
-			config: string;
-			winners: { guid: string; name: string }[];
-		}
-	>();
-	for (const r of results) {
-		const n = r.round_number ?? 0;
-		const round = rounds.get(n) ?? {
-			number: n,
-			name: r.round_name,
-			date: r.date,
+	const classList = must(classes) ?? [];
+	const roundRows = must(rounds) ?? [];
+
+	// Per round: its scoring sessions, each with the podium per class and a link to the results.
+	const roundsOut = roundRows.map((r) => {
+		const sessions = ((r.sessions ?? []) as RoundSession[])
+			.filter((s) => s.scores && s.type === 'RACE')
+			.map((s) => {
+				const rows = podiums.filter(
+					(p) => p.round_number === r.round_number && p.session_key === s.key
+				);
+				const link = rows.find((p) => p.session)?.session;
+				return {
+					key: s.key,
+					label: s.label,
+					href:
+						link?.server?.slug && link.file_name
+							? { server: link.server.slug, file: link.file_name }
+							: null,
+					podium: classList.map((c) => ({
+						class_id: c.class_id,
+						drivers: rows
+							.filter((p) => p.class_id === c.class_id && p.classified)
+							.map((p) => ({
+								guid: p.driver_guid,
+								name: p.driver_name,
+								position: p.position,
+								points: Number(p.points)
+							}))
+					}))
+				};
+			});
+		return {
+			number: r.round_number,
+			name: r.name,
 			track: r.track_name,
 			config: r.track_config,
-			winners: []
+			date: r.completed_at ?? r.scheduled_at,
+			done: !!r.completed_at,
+			multiplier: Number(r.points_multiplier),
+			sessions
 		};
-		if (r.classified && r.position === 1 && r.driver_guid)
-			round.winners.push({ guid: r.driver_guid, name: r.driver_name ?? '' });
-		rounds.set(n, round);
-	}
+	});
 
 	setHeaders({ 'cache-control': 'public, max-age=120' });
 	return {
 		championship,
-		standings: must(standings),
-		teams: must(teams),
-		rounds: [...rounds.values()].sort((a, b) => a.number - b.number)
+		classes: classList.map((c) => ({
+			id: c.class_id,
+			name: c.name,
+			color: c.color,
+			points: (c.points ?? []).map(Number),
+			fastestLap: Number(c.points_fastest_lap),
+			pole: Number(c.points_pole),
+			secondRace: Number(c.second_race_multiplier),
+			minRaceTime: Number(c.required_race_time_pct)
+		})),
+		rounds: roundsOut,
+		standings: standings.map((s) => ({
+			...s,
+			points: Number(s.points),
+			penalty: Number(s.penalty),
+			round_points: (s.round_points ?? {}) as Record<string, number>
+		})),
+		teams: (must(teams) ?? []).map((t) => ({
+			...t,
+			points: Number(t.points),
+			penalty: Number(t.penalty)
+		}))
 	};
 };

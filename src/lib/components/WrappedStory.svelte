@@ -9,8 +9,10 @@
 		src: string;
 		width: number;
 		height: number;
-		/** A link that downloads the card; none on shared pages. */
+		/** A link that downloads the card; none for visitors on a shared page. */
 		download?: string;
+		/** File name for a download link on this site (the browser names the file). */
+		downloadName?: string;
 	};
 
 	let { cards, title }: { cards: Card[]; title: string } = $props();
@@ -67,14 +69,14 @@
 		tabindex="0"
 		onkeydown={onKey}
 		aria-label="{cards.length} cards; use the arrow keys to move between them"
-		class="story -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[max(1rem,calc(50%-11rem))] py-2 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:mx-0 sm:rounded-xl"
+		class="story -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto py-2 outline-none focus-visible:ring-2 focus-visible:ring-primary sm:mx-0 sm:rounded-xl"
 	>
 		{#each cards as c, i (c.name)}
 			<li
 				data-card
 				aria-roledescription="slide"
 				aria-label="{i + 1} of {cards.length}: {c.label}"
-				class="w-[min(22rem,78vw)] shrink-0 snap-center"
+				class="w-(--story-card) shrink-0 snap-center"
 			>
 				<img
 					src={c.src}
@@ -121,6 +123,7 @@
 			<a
 				href={card.download}
 				rel="external"
+				download={card.downloadName}
 				class="inline-flex min-h-11 items-center gap-2 rounded-md border border-input px-5 font-bold hover:border-primary"
 			>
 				<DownloadIcon class="size-4" />Download this card
@@ -131,7 +134,18 @@
 
 <style>
 	.story {
+		/* Card width; the side padding is half the leftover space, so the first and last cards
+		   can scroll to the middle too. */
+		--story-card: min(22rem, 78vw);
+		padding-inline: calc((100% - var(--story-card)) / 2);
 		scrollbar-width: none;
+	}
+	/* On phones the strip reaches past the page margin (-mx-4), but % padding is measured on
+	   the parent, so add those 2rem back. */
+	@media (width < 40rem) {
+		.story {
+			padding-inline: calc((100% + 2rem - var(--story-card)) / 2);
+		}
 	}
 	.story::-webkit-scrollbar {
 		display: none;

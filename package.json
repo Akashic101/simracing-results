@@ -28,7 +28,8 @@
 		"wrapped:upload": "tsx wrapped/upload.ts",
 		"scrape:content": "tsx scraper/content.ts",
 		"sync:legacy": "tsx scraper/legacy-sync.ts",
-		"sync:calendar": "tsx scraper/calendar.ts"
+		"sync:calendar": "tsx scraper/calendar.ts",
+		"sync:championships": "tsx scraper/championships.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
