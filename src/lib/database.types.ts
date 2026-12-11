@@ -1328,6 +1328,63 @@ export type Database = {
 					}
 				];
 			};
+			race_ratings: {
+				Row: {
+					car_fun: number;
+					car_model: string;
+					car_quality: number;
+					clean_racing: number;
+					comment: string | null;
+					created_at: string;
+					driver_guid: string;
+					public: boolean;
+					session_id: number;
+					track_fun: number;
+					track_quality: number;
+					updated_at: string;
+					user_id: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					car_fun: number;
+					car_model: string;
+					car_quality: number;
+					clean_racing: number;
+					comment?: string | null;
+					created_at?: string;
+					driver_guid: string;
+					public?: boolean;
+					session_id: number;
+					track_fun: number;
+					track_quality: number;
+					updated_at?: string;
+					user_id: string;
+				};
+				Update: {
+					car_fun?: number;
+					car_model?: string;
+					car_quality?: number;
+					clean_racing?: number;
+					comment?: string | null;
+					created_at?: string;
+					driver_guid?: string;
+					public?: boolean;
+					session_id?: number;
+					track_fun?: number;
+					track_quality?: number;
+					updated_at?: string;
+					user_id?: string;
+				};
+				Relationships: [
+					{
+						foreignKeyName: 'race_ratings_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					}
+				];
+			};
 			race_series: {
 				Row: {
 					active: boolean;
@@ -1881,6 +1938,32 @@ export type Database = {
 					}
 				];
 			};
+			race_ratings_public: {
+				Row: {
+					car_fun: number;
+					car_model: string | null;
+					car_quality: number;
+					clean_racing: number;
+					comment: string | null;
+					driver_guid: string | null;
+					driver_name: string | null;
+					public: boolean;
+					session_id: number;
+					track_fun: number;
+					track_quality: number;
+					updated_at: string;
+				};
+				ComputedFields: never;
+				Relationships: [
+					{
+						foreignKeyName: 'race_ratings_session_id_fkey';
+						columns: ['session_id'];
+						isOneToOne: false;
+						referencedRelation: 'sessions';
+						referencedColumns: ['id'];
+					}
+				];
+			};
 			team_entries: {
 				Row: {
 					best_lap_ms: number | null;
@@ -2072,6 +2155,7 @@ export type Database = {
 					driver_guid: string;
 				}[];
 			};
+			can_rate_race: { Args: { p_car_model: string; p_session_id: number }; Returns: boolean };
 			current_steam_guid: { Args: Record<PropertyKey, never>; Returns: string };
 			refresh_stats: { Args: Record<PropertyKey, never>; Returns: undefined };
 			session_filter_options: {

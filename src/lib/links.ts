@@ -117,3 +117,8 @@ export function adminAwardHref(params: Params = {}): ResolvedPathname {
 		`/admin/achievements/award${query(params)}` as `/admin/achievements/award?${string}`
 	);
 }
+
+/** The visitor's own rating of a race (asked by the browser; never cached). */
+export function myRatingHref(server: string, file: string): ResolvedPathname {
+	return resolve('/sessions/[server]/[file]/my-rating', { server, file });
+}

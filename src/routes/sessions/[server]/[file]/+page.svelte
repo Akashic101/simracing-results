@@ -22,6 +22,7 @@
 	import type { ChartLap } from '#lib/chart.ts';
 	import LapChart from '#lib/components/LapChart.svelte';
 	import SessionBadge from '#lib/components/SessionBadge.svelte';
+	import RaceRatings from '#lib/components/RaceRatings.svelte';
 	import { dateTime, lapTime, number, raceTime, sector } from '#lib/format.ts';
 	import { getTrackNames, yearLabel } from '#lib/tracks.ts';
 	import { getCarNames } from '#lib/cars.ts';
@@ -348,6 +349,10 @@
 		</p>
 	{/if}
 </section>
+
+{#if data.ratings}
+	<RaceRatings ratings={data.ratings} server={s.server.slug} file={s.file_name} />
+{/if}
 
 {#if data.laps.length > 0}
 	<section class="mb-10">

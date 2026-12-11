@@ -1,7 +1,9 @@
-import { error, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { fetchAll, must } from '#lib/server/queries.ts';
 import { supabase } from '#lib/server/supabase.ts';
-import type { PageServerLoad } from './$types';
+import { parseRatingForm } from '#lib/race-ratings.ts';
+import { raceForRating } from '#lib/server/race-ratings.ts';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {
 	const session = must(
@@ -28,7 +30,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	}
 
 	const id = session.id;
-	const [results, cars, laps, events, penalties, copies] = await Promise.all([
+	const [results, cars, laps, events, penalties, copies, ratings] = await Promise.all([
 		supabase.from('results').select('*').eq('session_id', id).order('position'),
 		supabase
 			.from('session_cars')
@@ -55,7 +57,17 @@ export const load: PageServerLoad = async ({ params }) => {
 				.range(from, to)
 		),
 		supabase.from('penalties').select('*').eq('session_id', id).order('idx'),
-		supabase.from('sessions').select('server:servers!inner(name)').eq('duplicate_of', id)
+		supabase.from('sessions').select('server:servers!inner(name)').eq('duplicate_of', id),
+		// Drivers' ratings of the race (public details only; see race_ratings_public).
+		session.type === 'RACE'
+			? supabase
+					.from('race_ratings_public')
+					.select(
+						'public, driver_guid, driver_name, car_model, car_fun, car_quality, track_fun, track_quality, clean_racing, comment, updated_at'
+					)
+					.eq('session_id', id)
+					.order('updated_at', { ascending: false })
+			: null
 	]);
 
 	return {
@@ -66,6 +78,44 @@ export const load: PageServerLoad = async ({ params }) => {
 		events,
 		penalties: must(penalties),
 		alsoOn: must(copies).map((c) => c.server.name),
+		ratings: ratings ? must(ratings) : null,
 		sourceUrl: `${session.server.base_url}/results/download/${encodeURIComponent(session.file_name)}.json`
 	};
+};
+
+export const actions: Actions = {
+	/** Saves the visitor's rating of this race (new or changed). */
+	rate: async ({ request, params, locals }) => {
+		const race = await raceForRating(locals, params.server, params.file);
+		if (race.state !== 'can-rate') return fail(403, { message: race.message });
+		const parsed = parseRatingForm(await request.formData(), race.cars);
+		if (!parsed.ok) return fail(400, { errors: parsed.errors });
+
+		// Insert or update: the policies only let a driver who raced write their own row.
+		const { session_id, driver_guid, user_id } = race;
+		const { error: err } = race.existing
+			? await locals.supabase
+					.from('race_ratings')
+					.update(parsed.value)
+					.eq('session_id', session_id)
+					.eq('driver_guid', driver_guid)
+			: await locals.supabase
+					.from('race_ratings')
+					.insert({ ...parsed.value, session_id, driver_guid, user_id });
+		if (err) return fail(500, { message: `Saving your rating failed: ${err.message}` });
+		return { saved: true };
+	},
+
+	/** Deletes the visitor's rating of this race. */
+	unrate: async ({ params, locals }) => {
+		const race = await raceForRating(locals, params.server, params.file);
+		if (race.state !== 'can-rate') return fail(403, { message: race.message });
+		const { error: err } = await locals.supabase
+			.from('race_ratings')
+			.delete()
+			.eq('session_id', race.session_id)
+			.eq('driver_guid', race.driver_guid);
+		if (err) return fail(500, { message: `Deleting your rating failed: ${err.message}` });
+		return { deleted: true };
+	}
 };
